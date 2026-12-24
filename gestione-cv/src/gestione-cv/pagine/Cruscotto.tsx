@@ -7,13 +7,15 @@ import { inNodo, trovaPersona } from '../gerarchia';
 import { chiave, conta as quante, numero } from '../testo';
 import { SEZIONI } from '../tipi';
 import { Testata, Vuoto } from '../ui';
+import type { CvView } from '../viste';
 import type { FiltroPersone } from './Persone';
+import { SchedeCruscotto } from './Solleciti';
 
 const TEMI: [Tema, string][] = [['tecniche', 'Competenze'], ['lingue', 'Lingue'], ['esperienze', 'Esperienze'], ['certificazioni', 'Certificazioni']];
 const TAGLI: [TaglioEsperienze, string][] = [['ruolo', 'Per ruolo'], ['settore', 'Per settore'], ['anni', 'Per anni di lavoro']];
 const PRIME = 12;
 
-export function CruscottoPage({ chi, tutti, onPersone }: { chi: string; tutti: boolean; onPersone: (f: FiltroPersone) => void }) {
+export function CruscottoPage({ chi, hr, tutti, onView, onPersone }: { chi: string; hr: boolean; tutti: boolean; onView: (v: CvView) => void; onPersone: (f: FiltroPersone) => void }) {
   const stato = useArchivio(), { persone, liste } = stato;
   const [tema, setTema] = useState<Tema>('tecniche'), [taglio, setTaglio] = useState<TaglioEsperienze>('ruolo'), [minimo, setMinimo] = useState('');
   const [area, setArea] = useState(''), [cerca, setCerca] = useState(''), [tutte, setTutte] = useState(false);
@@ -33,6 +35,7 @@ export function CruscottoPage({ chi, tutti, onPersone }: { chi: string; tutti: b
   );
   return <>
     <Testata sopra={tutti ? 'Tutta l’azienda' : 'Io e la mia area'} parola="Cruscotto" />
+    {hr && <SchedeCruscotto vista="cruscotto" onView={onView} />}
     <div className="hub-tools">
       <SceltaArea className="hub-filter" aria-label="Area organizzativa" persone={dentro} valore={area} onScegli={setArea} vuoto="Tutte le aree visibili" />
       {livelli.length > 0 && <select className="hub-filter" aria-label="Livello minimo" value={minimo} onChange={e => setMinimo(e.target.value)}><option value="">Qualsiasi livello</option>{livelli.map(l => <option key={l} value={l}>Almeno {l}</option>)}</select>}

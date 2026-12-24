@@ -31,6 +31,21 @@ Non c'è un collegamento automatico: l'applicazione prepara la richiesta, tu la 
 
 Il modello resta disponibile fino alla chiusura della pagina. HR può renderlo disponibile a tutti da Gestione HR > Modelli di CV.
 
+## La barra in alto
+
+Porta il mouse sul bordo superiore della pagina, oppure premi la linguetta «Portale»: compaiono Aggiorna, Estrai, Converti e Modello AI. Chi vede i CV di altri trova anche Cerca CV, HR anche Solleciti con il numero di persone da sollecitare.
+
+In Modello AI scegli Nessun modello, Copilot 365 oppure Claude. La scelta vale per la lettura dei CV e per proporre il metodo con cui adattare i modelli Word, e dura fino alla chiusura della pagina.
+
+## Sollecitare chi non aggiorna il CV
+
+1. Come Valentina Longo (HR), apri Persone > CV da aggiornare.
+2. Scegli la soglia (90, 180 o 365 giorni) ed eventualmente l'area, poi seleziona le persone.
+3. Premi Prepara il sollecito, rileggi oggetto e testo e modificali se serve.
+4. Premi Scarica la bozza e apri il file nel programma di posta. I destinatari sono in copia nascosta. Se non si apre come bozza, usa Copia gli indirizzi e Copia il testo.
+
+L'applicazione non invia nulla.
+
 ## I CV fittizi
 
 Persone, aziende e dati sono inventati. La lettura con le sole regole è stata provata su tutti e cinque; quella con Claude è da verificare.
@@ -52,6 +67,7 @@ Persone, aziende e dati sono inventati. La lettura con le sole regole è stata p
 | Estrai il mio CV | Scaricare il proprio CV in Word o PDF | Tutti |
 | CV delle persone | Consultare ed estrarre i CV visibili, sommando più filtri | Responsabili, figure apicali e HR |
 | Cruscotto | Contare competenze, lingue ed esperienze per area, direzione, divisione e unit | Responsabili, figure apicali e HR |
+| CV da aggiornare | Trovare i CV fermi da più di 90 giorni o mai compilati e preparare un sollecito unico | HR |
 | Richieste, Liste validate, Modelli di CV | Approvare voci nuove, aggiornare le liste, caricare modelli Word | HR |
 | Visibilità dei CV | Dare la visibilità completa a figure apicali come CEO e Director | HR |
 

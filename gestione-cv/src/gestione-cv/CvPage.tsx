@@ -4,6 +4,7 @@ import './gestione-cv.css';
 import { archivioAvviato, avviaArchivio, leggiProfilo, useArchivio } from './archivio';
 import { ruoloDi, trovaPersona, vedeTutti } from './gerarchia';
 import { AccessiPage } from './pagine/Accessi';
+import { SollecitiPage } from './pagine/Solleciti';
 import { CruscottoPage } from './pagine/Cruscotto';
 import { DaCvPage } from './pagine/DaCv';
 import { EstraiCv } from './pagine/Estrazione';
@@ -72,7 +73,8 @@ export function CvPage({ view, onView, host }: { view: CvView; onView: (v: CvVie
       case 'carica': case 'converti': return <DaCvPage key={k} chi={chi} hr={hr} modo={view} onView={onView} chiediAi={host.chiediAi} />;
       case 'estrazione': return <><Testata sopra={host.user.name} prima="Estrai il mio" parola="CV" /><EstraiCv key={k} cv={leggiProfilo(chi, chi)} /></>;
       case 'persone': return <PersonePage key={k} chi={chi} tutti={tutti} filtro={filtro} onFiltro={setFiltro} aperto={aperto} onApri={setAperto} />;
-      case 'cruscotto': return <CruscottoPage key={k} chi={chi} tutti={tutti} onPersone={f => { setFiltro(f); setAperto(null); onView('persone'); }} />;
+      case 'cruscotto': return <CruscottoPage key={k} chi={chi} hr={hr} onView={onView} tutti={tutti} onPersone={f => { setFiltro(f); setAperto(null); onView('persone'); }} />;
+      case 'solleciti': return <SollecitiPage key={k} chi={chi} onView={onView} />;
       case 'richieste': return <RichiestePage key={k} chi={chi} />;
       case 'liste': return <ListePage key={k} chi={chi} />;
       case 'modelli': return <ModelliPage key={k} chi={chi} />;

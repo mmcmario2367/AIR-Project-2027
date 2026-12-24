@@ -45,6 +45,12 @@ La cartella `src/gestione-cv` è l'applicazione, l'unica da copiare nel portale.
 
 Rispetto alle linee guida cambiano due punti. Il menu dipende dal ruolo: al posto di `CV_ITEMS` si usa `useCvItems(email)`, chiamato prima di ogni uscita anticipata del componente. L'oggetto `host` riceve anche `leggiDati`, la funzione che legge persone, profili e liste: nel portale leggerà da SharePoint.
 
+La barra in alto contiene solo funzioni di questa applicazione, nel componente `AzioniBarra`. Se l'applicazione entra nel portale, il componente va inserito nella barra del portale. La scelta del modello AI sta in `lettura/modelloAi.ts`.
+
+## Solleciti
+
+`solleciti.ts` trova i CV fermi o mai compilati e compone la bozza come file `.eml` con i destinatari in copia nascosta. Il mittente è l'utente corrente. Nulla viene inviato dall'applicazione.
+
 ## Che cosa manca prima dell'uso reale
 
 I dati stanno in memoria e si perdono ricaricando la pagina. Le regole di visibilità sono applicate solo nel browser: la protezione vera richiede i permessi sulle cartelle di SharePoint. Vanno aggiunti il salvataggio, l'avviso se un CV cambia da due finestre, la lettura dell'organigramma e il primo caricamento.

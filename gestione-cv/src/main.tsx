@@ -13,7 +13,7 @@ import { AppSidebar } from './guscio/AppSidebar';
 import { groupItems } from './guscio/MenuGroups';
 import { PortalFrame } from './guscio/PortalFrame';
 import { initUiZoom } from './guscio/uiZoom';
-import { CvPage, CV_GROUPS, CV_ICON, CV_LABEL, useCvItems, type CvHost, type CvView } from './gestione-cv';
+import { AzioniBarra, CvPage, CV_GROUPS, CV_LABEL, useCvItems, type CvHost, type CvView } from './gestione-cv';
 import file from 'liste-validate';
 import { Impostazioni } from './prova/Impostazioni';
 import { chiediAi, chiediModello, leggiStatoAi, type StatoAi } from './prova/ai';
@@ -35,7 +35,7 @@ function Guscio() {
   const items = useCvItems(email).map(it => ({ ...it, current: !impostazioni && view === it.key, onClick: () => { setImpostazioni(false); setView(it.key); } }));
   const gruppi = [...groupItems(items, CV_GROUPS), ...(ai ? [{ title: 'Impostazioni', items: [{ key: 'impostazioni', label: 'Collegamento a Claude', icon: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4', current: impostazioni, onClick: () => setImpostazioni(true) }] }] : [])];
   return (
-    <PortalFrame label={CV_LABEL} icon={CV_ICON} userName={nome}>
+    <PortalFrame userName={nome} azioni={chiudi => <AzioniBarra email={email} view={impostazioni ? null : view} claude={!!ai?.ai} onFatto={chiudi} onView={v => { setImpostazioni(false); setView(v); }} />}>
       <div className="hub">
         <AppSidebar label={CV_LABEL} groups={gruppi} foot={
           <div className="prova-utente">

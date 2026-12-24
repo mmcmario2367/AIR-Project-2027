@@ -6,6 +6,7 @@ import { FormProposta, FormVoce } from '../FormVoce';
 import { FORMATI, leggiFile } from '../lettura/leggiFile';
 import { richiestaCopilot, rispostaDaTesto } from '../lettura/copilot';
 import { daAi, richiestaAi } from '../lettura/leggiConAi';
+import { scegliModelloAi, useModelloAi, type ModelloAi as Lettore } from '../lettura/modelloAi';
 import { ConCopilot } from './ConCopilot';
 import { estrai, type Estratto, type Trovata } from '../lettura/estrai';
 import { conta } from '../testo';
@@ -16,7 +17,6 @@ import type { CvView } from '../viste';
 import { EstraiCv } from './Estrazione';
 
 type Modo = 'carica' | 'converti';
-type Lettore = 'claude' | 'copilot' | 'regole';
 interface Proposta extends Trovata { scelta: boolean }
 export interface Lavoro { file: string; estratto: Estratto; voci: Proposta[]; nome: string; ruolo: string; sintesi: string; usaSintesi: boolean; lettore: Lettore }
 
@@ -56,8 +56,8 @@ export function applica(chi: string, voci: Trovata[], sintesi?: string) {
 export function DaCvPage({ chi, hr, modo, onView, chiediAi }: { chi: string; hr: boolean; modo: Modo; onView: (v: CvView) => void; chiediAi?: CvHost['chiediAi'] }) {
   const { liste } = useArchivio(), avvisa = useAvviso(), chiave = `${modo}|${chi}`;
   const [lavoro, setLavoroGrezzo] = useState<Lavoro | null>(() => LAVORI.get(chiave) ?? null);
-  const [leggo, setLeggo] = useState(''), [errore, setErrore] = useState(''), [passo, setPasso] = useState<'voci' | 'modello'>('voci'), [scelta, setScelta] = useState<Lettore>('claude'), [passaggio, setPassaggio] = useState<{ file: string; righe: string[] } | null>(null);
-  const lettore: Lettore = scelta === 'claude' && !chiediAi ? 'regole' : scelta;
+  const [leggo, setLeggo] = useState(''), [errore, setErrore] = useState(''), [passo, setPasso] = useState<'voci' | 'modello'>('voci'), [passaggio, setPassaggio] = useState<{ file: string; righe: string[] } | null>(null);
+  const lettore = useModelloAi(!!chiediAi);
   const setLavoro = (l: Lavoro | null) => { if (l) LAVORI.set(chiave, l); else LAVORI.delete(chiave); setLavoroGrezzo(l); };
   const profilo = leggiProfilo(chi, chi), converti = modo === 'converti';
 
@@ -103,7 +103,7 @@ export function DaCvPage({ chi, hr, modo, onView, chiediAi }: { chi: string; hr:
     {errore && <Errore>{errore}</Errore>}
     <fieldset className="cv-modelli cv-lettori" disabled={!!leggo}><legend>Come leggere il CV</legend>
       {([['claude', 'Analizza con Claude', 'L’AI di Anthropic legge il CV in automatico, in circa un minuto.'], ['copilot', 'Analizza con Copilot 365', 'Usi il tuo account aziendale: copi una richiesta in Copilot e riporti qui la risposta.'], ['regole', 'Senza AI', 'Regole fisse nel browser: immediato, ma meno preciso.']] as [Lettore, string, string][]).filter(([k]) => k !== 'claude' || chiediAi).map(([k, nome, che]) =>
-        <label key={k} className={k === lettore ? 'scelto' : ''}><input type="radio" name="cv-lettore" checked={k === lettore} onChange={() => setScelta(k)} /><span><strong>{nome}</strong>{che}</span></label>)}
+        <label key={k} className={k === lettore ? 'scelto' : ''}><input type="radio" name="cv-lettore" checked={k === lettore} onChange={() => scegliModelloAi(k)} /><span><strong>{nome}</strong>{che}</span></label>)}
     </fieldset>
     <p className="hub-hint">{lettore === 'regole' ? 'Il documento non viene inviato ad altri servizi. ' : `Il testo del CV viene inviato a ${lettore === 'claude' ? 'Claude, il servizio AI di Anthropic' : 'Microsoft 365 Copilot'}. Email, numeri di telefono e codice fiscale riconosciuti vengono tolti prima; il nome e il resto del testo no. `}Le scansioni, cioè le pagine salvate come immagine, non si possono leggere.</p>
   </>;

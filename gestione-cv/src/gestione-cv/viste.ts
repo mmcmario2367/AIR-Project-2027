@@ -1,8 +1,9 @@
 /* Voci del menu, gruppi e ruoli che le vedono. */
-import { archivioAvviato, inAttesa, leggiStato, useArchivio } from './archivio';
+import { archivioAvviato, inAttesa, leggiStato, profiliVisibili, useArchivio } from './archivio';
+import { daSollecitare } from './solleciti';
 import { ruoloDi, type RuoloApp } from './gerarchia';
 
-export type CvView = 'profilo' | 'competenze' | 'lingue' | 'certificazioni' | 'esperienze' | 'istruzione' | 'carica' | 'converti' | 'estrazione' | 'persone' | 'cruscotto' | 'richieste' | 'liste' | 'modelli' | 'accessi';
+export type CvView = 'profilo' | 'competenze' | 'lingue' | 'certificazioni' | 'esperienze' | 'istruzione' | 'carica' | 'converti' | 'estrazione' | 'persone' | 'cruscotto' | 'solleciti' | 'richieste' | 'liste' | 'modelli' | 'accessi';
 export interface CvItem { key: CvView; label: string; icon: string; ruoli?: RuoloApp[]; count?: string }
 
 export const CV_LABEL = 'Gestione CV';
@@ -20,6 +21,7 @@ export const CV_ITEMS: CvItem[] = [
   { key: 'estrazione', label: 'Estrai il mio CV', icon: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 20h16' },
   { key: 'persone', label: 'CV delle persone', icon: 'M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM2.5 19.5c.6-3.2 3-5 6.5-5s5.9 1.8 6.5 5M16 5.5a3.2 3.2 0 010 6M18 14.8c2 .7 3.2 2.3 3.5 4.7', ruoli: ALTRI },
   { key: 'cruscotto', label: 'Cruscotto', icon: 'M4 20V10M10 20V4M16 20v-7M21 20H3', ruoli: ALTRI },
+  { key: 'solleciti', label: 'CV da aggiornare', icon: 'M6 9.5a6 6 0 0112 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 004 0', ruoli: HR },
   { key: 'richieste', label: 'Richieste in attesa', icon: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', ruoli: HR },
   { key: 'liste', label: 'Liste validate', icon: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1', ruoli: HR },
   { key: 'modelli', label: 'Modelli di CV', icon: 'M4 4h16v16H4zM4 9h16M9 9v11', ruoli: HR },
@@ -28,14 +30,17 @@ export const CV_ITEMS: CvItem[] = [
 export const CV_GROUPS: [title: string, keys: string[]][] = [
   ['Il mio CV', ['profilo', 'competenze', 'esperienze', 'istruzione', 'lingue', 'certificazioni']],
   ['Documenti', ['carica', 'converti', 'estrazione']],
-  ['Persone', ['persone', 'cruscotto']],
+  ['Persone', ['persone', 'cruscotto', 'solleciti']],
   ['Gestione HR', ['richieste', 'liste', 'modelli', 'accessi']]
 ];
 
 /** Voci visibili a un utente. Finché l'archivio non è letto, il ruolo non è noto e restano solo quelle di tutti. */
 export function vociPer(email: string): CvItem[] {
   const ruolo = archivioAvviato() ? ruoloDi(leggiStato().persone, email) : 'dipendente';
-  return CV_ITEMS.filter(i => !i.ruoli || i.ruoli.includes(ruolo)).map(i => (i.key === 'richieste' && inAttesa() ? { ...i, count: String(inAttesa()) } : i));
+  return CV_ITEMS.filter(i => !i.ruoli || i.ruoli.includes(ruolo)).map(i => {
+    const n = i.key === 'richieste' ? inAttesa() : i.key === 'solleciti' ? profiliVisibili(email).filter(p => daSollecitare(p)).length : 0;
+    return n ? { ...i, count: String(n) } : i;
+  });
 }
 /** Da usare nel portale al posto di CV_ITEMS: si aggiorna quando cambiano ruolo e richieste. */
 export function useCvItems(email: string): CvItem[] {

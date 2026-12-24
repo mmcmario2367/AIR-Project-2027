@@ -5,6 +5,7 @@ import { leggiJson, richiestaModelloCopilot } from '../lettura/copilot';
 import { valoriPer } from '../modelli/contenuto';
 import type { RichiestaModello, RispostaModello } from '../modelli/prepara';
 import { Errore, ZonaFile, messaggio } from '../ui';
+import { useModelloAi } from '../lettura/modelloAi';
 import { ConCopilot } from './ConCopilot';
 import { CV_ESEMPIO } from './esempio';
 
@@ -12,7 +13,7 @@ export const ServizioModelli = createContext<((r: RichiestaModello) => Promise<R
 export interface ModelloPronto { nome: string; file: Uint8Array; note: string; conAi: boolean }
 
 export function CaricaModello({ testo, onPronto }: { testo: string; onPronto: (m: ModelloPronto) => void }) {
-  const { liste } = useArchivio(), chiedi = useContext(ServizioModelli);
+  const { liste } = useArchivio(), chiedi = useContext(ServizioModelli), preferito = useModelloAi(!!chiedi);
   const [leggo, setLeggo] = useState(''), [errore, setErrore] = useState('');
   const [daPreparare, setDaPreparare] = useState<{ nome: string; dati: Uint8Array; richiesta: RichiestaModello } | null>(null), [copilot, setCopilot] = useState(false);
   const esempio = () => valoriPer(CV_ESEMPIO, liste);
@@ -58,7 +59,7 @@ export function CaricaModello({ testo, onPronto }: { testo: string; onPronto: (m
     {daPreparare && !copilot && !leggo && <section className="cv-card">
       <h2>Adatta «{daPreparare.nome}»</h2>
       <p className="hub-hint">Questo modello non ha ancora i segnaposto, cioè i punti in cui scrivere i dati. L’AI li inserisce al posto dei campi vuoti e degli esempi, senza cambiare grafica e titoli. All’AI arriva solo il testo del modello, non il CV.</p>
-      <div className="cv-azioni">{chiedi && <button type="button" className="hub-btn primary" onClick={conClaude}>Adatta con Claude</button>}<button type="button" className="hub-chip" onClick={() => setCopilot(true)}>Adatta con Copilot</button></div>
+      <div className="cv-azioni">{chiedi && <button type="button" className={preferito === 'copilot' ? 'hub-chip' : 'hub-btn primary'} onClick={conClaude}>Adatta con Claude</button>}<button type="button" className={preferito === 'copilot' || !chiedi ? 'hub-btn primary' : 'hub-chip'} onClick={() => setCopilot(true)}>Adatta con Copilot</button></div>
     </section>}
     {daPreparare && copilot && <ConCopilot richiesta={richiestaModelloCopilot(daPreparare.richiesta)} onRisposta={conCopilot} onAnnulla={() => setCopilot(false)} />}
     {errore && <Errore>{errore}</Errore>}

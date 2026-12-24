@@ -186,3 +186,26 @@
 .cv-copilot summary,.cv-altro summary{color:var(--green);font-weight:700;font-size:13px;cursor:pointer}
 .cv-altro[open]{display:flex;flex-direction:column;gap:12px}
 .cv-altro[open]>summary{margin-bottom:10px}
+
+/* funzioni principali nella barra a scomparsa */
+.cv-azioni-barra{position:relative;flex:1;min-width:0;display:flex;justify-content:flex-end}
+.cv-azioni-barra .portal-item{flex:0 1 82px}
+.cv-azioni-barra .portal-item:hover,.cv-azioni-barra .portal-item[aria-expanded="true"]{background:var(--sabbia)}
+.cv-azioni-barra .portal-item[aria-current]{font-weight:700}
+.cv-menu-ai{position:absolute;top:100%;right:0;z-index:1;width:min(290px,100%);border:1px solid var(--green);background:var(--bone);color:var(--grafite);font:400 13px/1.45 var(--font)}
+.cv-menu-ai button{position:relative;display:block;width:100%;min-height:44px;padding:9px 14px 9px 38px;border:0;border-bottom:1px solid var(--sabbia);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cv-menu-ai button:last-child{border-bottom:0}
+.cv-menu-ai button::before,.cv-menu-ai button[aria-checked="true"]::after{content:"";position:absolute;border-radius:50%}
+.cv-menu-ai button::before{left:12px;top:12px;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--green)}
+.cv-menu-ai button[aria-checked="true"]::after{left:16px;top:16px;width:6px;height:6px;background:var(--green)}
+.cv-menu-ai button:hover:not(:disabled){background:var(--sabbia)}
+.cv-menu-ai button:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.cv-menu-ai strong{display:block;color:var(--green)}
+.cv-menu-ai span{display:block}
+
+/* solleciti */
+.cv-etichetta{font:700 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.cv-destinatari{padding:9px 11px;border:1.5px solid var(--sabbia);background:#fff;font-size:14px}
+.cv-destinatari summary{font-weight:700;color:var(--green);cursor:pointer}
+.cv-destinatari ul{max-height:150px;margin:8px 0 0;padding-left:20px;overflow-y:auto;font-size:13px;line-height:1.6}
+.cv-chip-link{display:inline-flex;align-items:center;text-decoration:none}
