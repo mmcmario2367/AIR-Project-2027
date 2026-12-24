@@ -115,6 +115,14 @@ export function respingiRichiesta(chi: string, id: string, nota: string) {
   cambia({ richieste: stato.richieste.map(x => (x.id === id && x.stato === 'attesa' ? { ...x, stato: 'respinta', nota: pulisci(nota), decisaIl: oggi() } : x)) });
 }
 
+/* Visibilità */
+
+/** HR assegna o toglie la visibilità completa a una figura apicale. */
+export function impostaVisibilita(chi: string, email: string, completa: boolean) {
+  soloHr(chi);
+  cambia({ persone: stato.persone.map(p => (p.email === email ? { ...p, visibilita: completa ? 'completa' : undefined } : p)) });
+}
+
 /* Modelli di CV */
 
 export const aggiungiModello = (chi: string, m: ModelloCaricato) => { soloHr(chi); cambia({ modelli: [...stato.modelli, m] }); };

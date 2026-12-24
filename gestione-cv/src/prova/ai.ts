@@ -21,3 +21,4 @@ export const leggiStatoAi = async (): Promise<StatoAi | null> => {
 export const salvaImpostazioni = (d: { chiave?: string; modello?: string; togli?: boolean }) => manda<StatoAi>('impostazioni', d);
 export const verificaAi = () => manda<{ ok: true }>('verifica', {});
 export const chiediAi: NonNullable<CvHost['chiediAi']> = richiesta => manda('leggi-cv', richiesta);
+export const chiediModello: NonNullable<CvHost['chiediModello']> = richiesta => manda('prepara-modello', richiesta);

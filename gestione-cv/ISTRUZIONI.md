@@ -11,13 +11,25 @@ Gestione CV legge un curriculum in Word, PDF o testo, ne ricava le voci e lo ris
 
 1. In basso a sinistra, in «Prova come», scegli Valentina Longo (HR).
 2. Apri Documenti > Converti un CV.
-3. Lascia attiva la casella «Leggi il CV con Claude» e carica uno dei file della cartella `CV fittizi`. Se la casella non c'è, manca la chiave API e la lettura segue le regole.
+3. In «Come leggere il CV» scegli Claude, Copilot 365 oppure Senza AI, poi carica uno dei file della cartella `CV fittizi`. Se Claude non compare, manca la chiave API.
 4. Controlla le voci trovate. Con Correggi le modifichi, con la spunta scegli quali tenere. In fondo ci sono le righe del CV non utilizzate.
 5. Premi Scegli il modello, lascia Standard Spindox e scarica il file Word o PDF.
 
-Per un CV anonimo, prima di scaricare attiva «Anonimizza il CV»: restano il nome e l'iniziale del cognome, per esempio «Martina C.». Aziende, date e titoli non cambiano, quindi chi conosce la persona potrebbe riconoscerla.
+Per un CV anonimo, prima di scaricare attiva «CV anonimo»: al posto del nome compaiono le iniziali, per esempio «MC», nel CV e nel nome del file. In alternativa puoi scegliere «Martina C.». Aziende, date e titoli non cambiano, quindi chi conosce la persona potrebbe riconoscerla.
 
-Per il confronto, ripeti con lo stesso CV togliendo la spunta a «Leggi il CV con Claude».
+Per il confronto, ripeti con lo stesso CV scegliendo «Senza AI».
+
+### Leggere un CV con Copilot 365
+
+Non c'è un collegamento automatico: l'applicazione prepara la richiesta, tu la incolli in Copilot con l'account aziendale e riporti la risposta. Premi Copia la richiesta, Apri Copilot, incolla, copia tutta la risposta e incollala nell'applicazione.
+
+### Usare il modello di una gara
+
+1. Dopo «Scegli il modello» apri «Usa un altro modello» e carica il file Word .docx. Per provare c'è `Modelli di prova/Modello di gara di esempio.docx`.
+2. Se il file non ha segnaposto, scegli Adatta con Claude oppure Adatta con Copilot: l'AI indica dove scrivere i dati, la grafica resta quella originale.
+3. Controlla l'anteprima e l'elenco di ciò che va completato a mano, per esempio data di nascita e firma. Poi scarica il Word.
+
+Il modello resta disponibile fino alla chiusura della pagina. HR può renderlo disponibile a tutti da Gestione HR > Modelli di CV.
 
 ## I CV fittizi
 
@@ -38,8 +50,10 @@ Persone, aziende e dati sono inventati. La lettura con le sole regole è stata p
 | Il mio CV | Compilare il proprio profilo scegliendo dalle liste validate | Tutti |
 | Aggiorna da un CV | Aggiungere al proprio profilo le voci lette da un CV | Tutti |
 | Estrai il mio CV | Scaricare il proprio CV in Word o PDF | Tutti |
-| CV delle persone, Cruscotto | Consultare i profili della propria area | Responsabili e HR |
+| CV delle persone | Consultare ed estrarre i CV visibili, sommando più filtri | Responsabili, figure apicali e HR |
+| Cruscotto | Contare competenze, lingue ed esperienze per area, direzione, divisione e unit | Responsabili, figure apicali e HR |
 | Richieste, Liste validate, Modelli di CV | Approvare voci nuove, aggiornare le liste, caricare modelli Word | HR |
+| Visibilità dei CV | Dare la visibilità completa a figure apicali come CEO e Director | HR |
 
 ## Avvio sul proprio computer
 
@@ -55,5 +69,6 @@ Serve Python 3, senza altre installazioni.
 - Con Claude il testo del CV viene inviato ad Anthropic. Email, telefoni e codice fiscale riconosciuti vengono tolti; nome e resto del testo no.
 - Le scansioni non si leggono: serve un file con testo selezionabile.
 - Chiunque usi l'app può scegliere qualsiasi ruolo di prova: i ruoli mostrano le viste, non proteggono i dati.
+- L'organigramma è di esempio: aree, direzioni, divisioni e unit vere vanno ancora inserite.
 - Il modello Standard Spindox è una proposta, da far approvare a HR.
 - Non mandare la chiave API per email o chat e non salvarla nel repository.

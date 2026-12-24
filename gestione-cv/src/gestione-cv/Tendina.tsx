@@ -1,5 +1,6 @@
 /* Menu a tendina per le liste lunghe. Chiuso è uguale agli altri menu; aperto ha in cima una ricerca, perché alcune liste superano le mille voci. */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { usePannello } from './pannello';
 import { chiave, pulisci } from './testo';
 
 export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, onScegli, onProponi, onScritto, ...aria }: {
@@ -28,31 +29,7 @@ export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, on
   const chiudi = (fuoco = true) => { setAperta(false); if (fuoco) bottone.current?.focus(); };
   const scegli = (v: string) => { onScegli(v); chiudi(); };
 
-  // Il pannello sta sopra a tutto, anche alla finestra, ed è largo quanto il campo a qualsiasi zoom della pagina.
-  useLayoutEffect(() => {
-    const p = pannello.current, b = bottone.current;
-    if (!aperta || !p || !b) return;
-    p.showPopover?.();
-    p.style.width = '100px';
-    const scala = p.getBoundingClientRect().width / 100 || 1, r = b.getBoundingClientRect();
-    const sotto = innerHeight - r.bottom - 8, sopra = r.top - 8, su = sotto < 260 * scala && sopra > sotto;
-    p.style.width = `${r.width / scala}px`;
-    p.style.left = `${r.left / scala}px`;
-    p.style.maxHeight = `${Math.min(380, (su ? sopra : sotto) / scala)}px`;
-    p.style.top = su ? 'auto' : `${r.bottom / scala}px`;
-    p.style.bottom = su ? `${(innerHeight - r.top) / scala}px` : 'auto';
-    campo.current?.focus({ preventScroll: true });
-  }, [aperta]);
-  useEffect(() => {
-    if (!aperta) return;
-    const dentro = (e: Event) => e.target instanceof Node && (pannello.current?.contains(e.target) || bottone.current?.contains(e.target));
-    const fuori = (e: Event) => { if (!dentro(e)) setAperta(false); };
-    const via = () => setAperta(false);
-    document.addEventListener('pointerdown', fuori, true);
-    document.addEventListener('scroll', fuori, true);
-    addEventListener('resize', via);
-    return () => { document.removeEventListener('pointerdown', fuori, true); document.removeEventListener('scroll', fuori, true); removeEventListener('resize', via); };
-  }, [aperta]);
+  usePannello(aperta, () => setAperta(false), pannello, bottone, undefined, () => campo.current?.focus({ preventScroll: true }));
   useEffect(() => { if (aperta) document.getElementById(`${idLista}-${attiva}`)?.scrollIntoView?.({ block: 'nearest' }); }, [aperta, attiva, idLista]);
 
   /** Premendo su una voce il fuoco passerebbe alla finestra e il pannello si chiuderebbe prima di registrare la scelta. */
@@ -85,7 +62,7 @@ export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, on
               <li key={v} id={`${idLista}-${i}`} role="option" aria-selected={v === valore} className={i === attiva ? 'attiva' : ''} onPointerMove={() => { if (i !== attiva) setAttiva(i); }} onClick={() => scegli(v)}>{v || vuoto}</li>
             ))}
           </ul>
-          {!opzioni.length && <p className="cv-tendina-nulla" role="status">Nessuna voce corrisponde a «{testo}».</p>}
+          {!opzioni.length && <p className="cv-tendina-nulla" role="status">{testo ? `Nessuna voce corrisponde a «${testo}».` : 'Elenco vuoto: scrivi il valore qui sopra.'}</p>}
           {manca && onScritto && <button type="button" className="cv-tendina-azione" onClick={() => { onScritto(testo); chiudi(); }}>Usa «{testo}» così come è scritto</button>}
           {onProponi && <button type="button" className="cv-tendina-azione" onClick={() => { setAperta(false); onProponi(manca ? testo : ''); }}>{manca ? `Proponi «${testo}» a HR` : 'La voce non c’è? Proponila a HR'}</button>}
         </div>

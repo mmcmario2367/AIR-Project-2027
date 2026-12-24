@@ -18,7 +18,8 @@ export type Liste = Record<NomeLista, VoceLista[]> & { livelliLingua: string[]; 
 export interface Competenza { id: string; voce: string; livello: string }
 export interface SoftSkill { id: string; voce: string }
 export interface Lingua { id: string; voce: string; livello: string }
-export interface Certificazione { id: string; voce: string; ente: string; conseguita: string; scadenza: string }
+export interface Certificazione { id: string; voce: string; ente: string; conseguita: string; scadenza: string; /** «sì» se non scade mai */ perpetua?: string }
+/** Azienda e cliente sono un campo solo, «azienda»: «cliente» arriva pieno solo dalla lettura di un CV e viene unito. */
 export interface Esperienza { id: string; voce: string; azienda: string; settore: string; cliente: string; dal: string; al: string; descrizione: string }
 export interface Titolo { id: string; voce: string; livello: string; istituto: string; anno: string }
 
@@ -38,7 +39,8 @@ export type Voce = { id: string; voce: string } & Record<string, string>;
 export interface DocumentoCv extends VociCv { nome: string; ruolo: string; email: string; sintesi: string }
 export interface Profilo extends DocumentoCv { aggiornato: Partial<Record<Sezione | 'dati', string>> }
 
-export interface Persona { email: string; nome: string; responsabile: string | null; unita: string; hr?: boolean }
+export interface Persona { email: string; nome: string; responsabile: string | null; /** posizione nell'organigramma: area, direzione, divisione, unit */ org: string[]; hr?: boolean; /** vede i CV di tutta l'azienda: figure apicali indicate da HR */ visibilita?: 'completa' }
+export const LIVELLI_ORG = ['Area', 'Direzione', 'Divisione', 'Unit'];
 
 export type StatoRichiesta = 'attesa' | 'approvata' | 'respinta';
 export interface Richiesta {

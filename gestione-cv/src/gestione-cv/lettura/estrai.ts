@@ -174,6 +174,13 @@ export function trovaRuolo(testo: string, liste: Liste, elenco = termini(liste, 
   return liste.ruoli.find(r => chiave(r.nome) === chiave(`${nome} ${grado}`)) ?? v.voce;
 }
 
+/** Voce della lista che corrisponde a un nome scritto in altro modo: nome equivalente, sinonimo, ruolo con «Senior» per esteso. */
+export function riconosci(testo: string, liste: Liste, lista: NomeLista, gruppo = ''): VoceLista | undefined {
+  if (lista === 'ruoli') return trovaRuolo(testo, liste);
+  const cerca = confronto(testo);
+  return termini(liste, lista).find(t => t.cerca === cerca && (!gruppo || lista !== 'istruzione' || t.voce.gruppi?.includes(gruppo)))?.voce;
+}
+
 /* Livelli di lingua */
 
 const PAROLE_LIVELLO: [RegExp, string][] = [

@@ -16,7 +16,7 @@ import { initUiZoom } from './guscio/uiZoom';
 import { CvPage, CV_GROUPS, CV_ICON, CV_LABEL, useCvItems, type CvHost, type CvView } from './gestione-cv';
 import file from 'liste-validate';
 import { Impostazioni } from './prova/Impostazioni';
-import { chiediAi, leggiStatoAi, type StatoAi } from './prova/ai';
+import { chiediAi, chiediModello, leggiStatoAi, type StatoAi } from './prova/ai';
 import { PERSONE, datiDiProva } from './prova/dati';
 import { SOFT_PROVVISORIE } from './prova/softskill';
 
@@ -24,14 +24,14 @@ const leggiDati = async () => {
   return datiDiProva({ ...file, soft: file.soft.length ? file.soft : SOFT_PROVVISORIE });
 };
 const PROVE: [nome: string, ruolo: string][] = [
-  ['Marta Villa', 'dipendente'], ['Giulia Bianchi', 'responsabile'], ['Mario Rossi', 'responsabile di area'], ['Elena Marchetti', 'direzione'], ['Valentina Longo', 'HR'], ['Stefano Barbieri', 'HR, CV vuoto']
+  ['Marta Villa', 'dipendente'], ['Giulia Bianchi', 'responsabile'], ['Mario Rossi', 'responsabile di area'], ['Elena Marchetti', 'CEO, vede tutti'], ['Francesca Riva', 'Director, vede tutti'], ['Nicola Serra', 'responsabile, vede i suoi'], ['Valentina Longo', 'HR'], ['Stefano Barbieri', 'HR, CV vuoto']
 ];
 
 function Guscio() {
   const [view, setView] = useState<CvView>('profilo'), [nome, setNome] = useState(PROVE[0][0]), [ai, setAi] = useState<StatoAi | null>(null), [impostazioni, setImpostazioni] = useState(false);
   useEffect(() => { void leggiStatoAi().then(setAi); }, []);
   const email = PERSONE.find(p => p.nome === nome)!.email;
-  const host: CvHost = { user: { name: nome, email }, leggiDati, ...(ai?.ai && { chiediAi }), getToken: async () => { throw new Error('Accesso Microsoft non ancora collegato nel progetto di prova.'); } };
+  const host: CvHost = { user: { name: nome, email }, leggiDati, ...(ai?.ai && { chiediAi, chiediModello }), getToken: async () => { throw new Error('Accesso Microsoft non ancora collegato nel progetto di prova.'); } };
   const items = useCvItems(email).map(it => ({ ...it, current: !impostazioni && view === it.key, onClick: () => { setImpostazioni(false); setView(it.key); } }));
   const gruppi = [...groupItems(items, CV_GROUPS), ...(ai ? [{ title: 'Impostazioni', items: [{ key: 'impostazioni', label: 'Collegamento a Claude', icon: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4', current: impostazioni, onClick: () => setImpostazioni(true) }] }] : [])];
   return (

@@ -4,7 +4,9 @@ import { leggiProfilo, leggiStato, modificaProfilo, useArchivio, voceInLista } f
 import { ETICHETTA_LISTA, SEZIONE, completa, controlla, dettaglio, nuovaVoce, stessaVoce } from '../campi';
 import { FormProposta, FormVoce } from '../FormVoce';
 import { FORMATI, leggiFile } from '../lettura/leggiFile';
+import { richiestaCopilot, rispostaDaTesto } from '../lettura/copilot';
 import { daAi, richiestaAi } from '../lettura/leggiConAi';
+import { ConCopilot } from './ConCopilot';
 import { estrai, type Estratto, type Trovata } from '../lettura/estrai';
 import { conta } from '../testo';
 import { SEZIONI, vociVuote, type DocumentoCv, type NomeLista, type Profilo, type Sezione, type Voce } from '../tipi';
@@ -14,8 +16,9 @@ import type { CvView } from '../viste';
 import { EstraiCv } from './Estrazione';
 
 type Modo = 'carica' | 'converti';
+type Lettore = 'claude' | 'copilot' | 'regole';
 interface Proposta extends Trovata { scelta: boolean }
-export interface Lavoro { file: string; estratto: Estratto; voci: Proposta[]; nome: string; ruolo: string; sintesi: string; usaSintesi: boolean; conAi: boolean }
+export interface Lavoro { file: string; estratto: Estratto; voci: Proposta[]; nome: string; ruolo: string; sintesi: string; usaSintesi: boolean; lettore: Lettore }
 
 /** Lavori aperti: restano in memoria se si cambia pagina e spariscono chiudendo il portale. */
 const LAVORI = new Map<string, Lavoro>();
@@ -44,7 +47,7 @@ export function applica(chi: string, voci: Trovata[], sintesi?: string) {
       const i = attuali.findIndex(v => stessaVoce(t.sezione, v, t.voce));
       const { id: _, ...campi } = completa(t.sezione, t.voce, leggiStato().liste);
       if (i < 0) attuali.push({ ...campi, id: t.voce.id } as Voce);
-      else attuali[i] = { ...attuali[i], ...Object.fromEntries(Object.entries(campi).filter(([, x]) => x)) };
+      else attuali[i] = { ...attuali[i], ...Object.fromEntries(Object.entries(campi).filter(([, x]) => x)), ...(campi.scadenza && { perpetua: '' }) };
     }
     return { ...(nuovo as Partial<Profilo>), ...(sintesi && { sintesi }) };
   });
@@ -53,21 +56,24 @@ export function applica(chi: string, voci: Trovata[], sintesi?: string) {
 export function DaCvPage({ chi, hr, modo, onView, chiediAi }: { chi: string; hr: boolean; modo: Modo; onView: (v: CvView) => void; chiediAi?: CvHost['chiediAi'] }) {
   const { liste } = useArchivio(), avvisa = useAvviso(), chiave = `${modo}|${chi}`;
   const [lavoro, setLavoroGrezzo] = useState<Lavoro | null>(() => LAVORI.get(chiave) ?? null);
-  const [leggo, setLeggo] = useState(''), [errore, setErrore] = useState(''), [passo, setPasso] = useState<'voci' | 'modello'>('voci'), [vuoleAi, setVuoleAi] = useState(true);
-  const conAi = !!chiediAi && vuoleAi;
+  const [leggo, setLeggo] = useState(''), [errore, setErrore] = useState(''), [passo, setPasso] = useState<'voci' | 'modello'>('voci'), [scelta, setScelta] = useState<Lettore>('claude'), [passaggio, setPassaggio] = useState<{ file: string; righe: string[] } | null>(null);
+  const lettore: Lettore = scelta === 'claude' && !chiediAi ? 'regole' : scelta;
   const setLavoro = (l: Lavoro | null) => { if (l) LAVORI.set(chiave, l); else LAVORI.delete(chiave); setLavoroGrezzo(l); };
   const profilo = leggiProfilo(chi, chi), converti = modo === 'converti';
 
   const leggi = async ([file]: File[]) => {
-    setErrore(''); setLeggo(conAi ? `Claude legge ${file.name}: può servire un minuto…` : `Leggo ${file.name}…`);
+    setErrore(''); setLeggo(lettore === 'claude' ? `Claude legge ${file.name}: può servire un minuto…` : `Leggo ${file.name}…`);
     try {
       const righe = await leggiFile(file);
-      const estratto = conAi ? daAi(await chiediAi!(richiestaAi(righe, liste)), righe, liste) : estrai(righe, liste);
-      const voci = estratto.trovate.map(t => ({ ...t, scelta: converti ? t.inLista || t.sezione !== 'tecniche' : valuta(t, profilo).tipo === 'nuova' }));
-      setLavoro({ file: file.name, estratto, voci, nome: estratto.nome, ruolo: estratto.ruolo, sintesi: estratto.sintesi, usaSintesi: converti || !profilo.sintesi, conAi });
-      setPasso('voci');
+      if (lettore === 'copilot') setPassaggio({ file: file.name, righe });
+      else apri(file.name, lettore === 'claude' ? daAi(await chiediAi!(richiestaAi(righe, liste)), righe, liste) : estrai(righe, liste));
     } catch (e) { setErrore(messaggio(e)); }
     setLeggo('');
+  };
+  const apri = (file: string, estratto: Estratto) => {
+    const voci = estratto.trovate.map(t => ({ ...t, scelta: converti ? t.inLista || t.sezione !== 'tecniche' : valuta(t, profilo).tipo === 'nuova' }));
+    setLavoro({ file, estratto, voci, nome: estratto.nome, ruolo: estratto.ruolo, sintesi: estratto.sintesi, usaSintesi: converti || !profilo.sintesi, lettore });
+    setPassaggio(null); setPasso('voci');
   };
   const documento = useMemo((): DocumentoCv | null => {
     if (!lavoro) return null;
@@ -87,6 +93,7 @@ export function DaCvPage({ chi, hr, modo, onView, chiediAi }: { chi: string; hr:
     {lavoro && passo === 'modello' && <button type="button" className="hub-chip" onClick={() => setPasso('voci')}>Torna alle voci</button>}
   </Testata>;
 
+  if (!lavoro && passaggio) return <>{testata}<p className="hub-hint">File: {passaggio.file}</p><ConCopilot richiesta={richiestaCopilot(passaggio.righe, liste)} onAnnulla={() => setPassaggio(null)} onRisposta={t => apri(passaggio.file, daAi(rispostaDaTesto(t), passaggio.righe, liste, true))} /></>;
   if (!lavoro) return <>
     {testata}
     <p className="hub-hint">{converti
@@ -94,10 +101,11 @@ export function DaCvPage({ chi, hr, modo, onView, chiediAi }: { chi: string; hr:
       : 'Carica il tuo CV: l’applicazione lo confronta con le liste validate e ti mostra che cosa ha trovato. Nel profilo entra solo ciò che confermi.'}</p>
     <ZonaFile accetta={FORMATI} testo="Trascina qui un file Word, PDF o di testo" occupata={leggo} onFile={leggi} />
     {errore && <Errore>{errore}</Errore>}
-    {chiediAi && <label className="cv-spunta"><input type="checkbox" checked={vuoleAi} disabled={!!leggo} onChange={e => setVuoleAi(e.target.checked)} /> Leggi il CV con Claude</label>}
-    <p className="hub-hint">{conAi
-      ? 'Il testo del CV viene inviato a Claude, il servizio AI di Anthropic. Email, numeri di telefono e codice fiscale riconosciuti vengono tolti prima dell’invio; il nome e il resto del testo no. '
-      : 'La lettura avviene nel browser, senza AI e senza inviare il documento ad altri servizi. '}Le scansioni, cioè le pagine salvate come immagine, non si possono leggere.</p>
+    <fieldset className="cv-modelli cv-lettori" disabled={!!leggo}><legend>Come leggere il CV</legend>
+      {([['claude', 'Analizza con Claude', 'L’AI di Anthropic legge il CV in automatico, in circa un minuto.'], ['copilot', 'Analizza con Copilot 365', 'Usi il tuo account aziendale: copi una richiesta in Copilot e riporti qui la risposta.'], ['regole', 'Senza AI', 'Regole fisse nel browser: immediato, ma meno preciso.']] as [Lettore, string, string][]).filter(([k]) => k !== 'claude' || chiediAi).map(([k, nome, che]) =>
+        <label key={k} className={k === lettore ? 'scelto' : ''}><input type="radio" name="cv-lettore" checked={k === lettore} onChange={() => setScelta(k)} /><span><strong>{nome}</strong>{che}</span></label>)}
+    </fieldset>
+    <p className="hub-hint">{lettore === 'regole' ? 'Il documento non viene inviato ad altri servizi. ' : `Il testo del CV viene inviato a ${lettore === 'claude' ? 'Claude, il servizio AI di Anthropic' : 'Microsoft 365 Copilot'}. Email, numeri di telefono e codice fiscale riconosciuti vengono tolti prima; il nome e il resto del testo no. `}Le scansioni, cioè le pagine salvate come immagine, non si possono leggere.</p>
   </>;
   if (passo === 'modello') return <>{testata}<EstraiCv cv={documento!} /></>;
   return <>{testata}{errore && <Errore>{errore}</Errore>}<Revisione lavoro={lavoro} onCambia={setLavoro} libera={converti} chi={chi} profilo={profilo} /></>;
@@ -116,7 +124,7 @@ function Revisione({ lavoro, onCambia, libera, chi, profilo }: { lavoro: Lavoro;
     setAperta(null);
   };
   return <>
-    <p className="hub-hint">Da «{lavoro.file}» ho ricavato {conta(voci.length, 'voce', 'voci')}. Controllale prima di proseguire: {lavoro.conAi ? 'le ha lette Claude, che può sbagliare o tralasciare qualcosa.' : 'il riconoscimento segue regole fisse e può sbagliare, soprattutto nelle esperienze.'}</p>
+    <p className="hub-hint">Da «{lavoro.file}» ho ricavato {conta(voci.length, 'voce', 'voci')}. Controllale prima di proseguire: {lavoro.lettore !== 'regole' ? `le ha lette ${lavoro.lettore === 'claude' ? 'Claude' : 'Copilot'}, che può sbagliare o tralasciare qualcosa.` : 'il riconoscimento segue regole fisse e può sbagliare, soprattutto nelle esperienze.'}</p>
     <section className="cv-card">
       <h2>{libera ? 'Intestazione' : 'Profilo'}</h2>
       <div className="cv-modulo">

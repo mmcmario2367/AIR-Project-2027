@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react';
 import { profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
 import { conta, inScadenza, livelliDi, type TaglioEsperienze, type Tema } from '../conteggi';
-import { trovaPersona, visibiliA } from '../gerarchia';
+import { SceltaArea } from '../Aree';
+import { inNodo, trovaPersona } from '../gerarchia';
 import { chiave, conta as quante, numero } from '../testo';
 import { SEZIONI } from '../tipi';
 import { Testata, Vuoto } from '../ui';
@@ -12,16 +13,14 @@ const TEMI: [Tema, string][] = [['tecniche', 'Competenze'], ['lingue', 'Lingue']
 const TAGLI: [TaglioEsperienze, string][] = [['ruolo', 'Per ruolo'], ['settore', 'Per settore'], ['anni', 'Per anni di lavoro']];
 const PRIME = 12;
 
-export function CruscottoPage({ chi, hr, onPersone }: { chi: string; hr: boolean; onPersone: (f: FiltroPersone) => void }) {
+export function CruscottoPage({ chi, tutti, onPersone }: { chi: string; tutti: boolean; onPersone: (f: FiltroPersone) => void }) {
   const stato = useArchivio(), { persone, liste } = stato;
   const [tema, setTema] = useState<Tema>('tecniche'), [taglio, setTaglio] = useState<TaglioEsperienze>('ruolo'), [minimo, setMinimo] = useState('');
   const [area, setArea] = useState(''), [cerca, setCerca] = useState(''), [tutte, setTutte] = useState(false);
   const visibili = useMemo(() => profiliVisibili(chi), [stato, chi]);
-  const responsabili = persone.filter(r => visibili.some(p => p.email === r.email) && persone.some(p => p.responsabile === r.email));
+  const dentro = useMemo(() => persone.filter(x => visibili.some(p => p.email === x.email)), [persone, visibili]);
   const profili = useMemo(() => {
-    if (!area) return visibili;
-    const dentro = new Set(visibiliA(persone.map(p => ({ ...p, hr: false })), area).map(p => p.email));
-    return visibili.filter(p => dentro.has(p.email));
+    return area ? visibili.filter(p => inNodo(trovaPersona(persone, p.email), area)) : visibili;
   }, [visibili, area, persone]);
   const righe = conta(profili, liste, tema, { minimo, taglio }).filter(r => chiave(r.nome).includes(chiave(cerca)));
   const mostrate = tutte ? righe : righe.slice(0, PRIME), massimo = Math.max(1, ...righe.map(r => r.email.length));
@@ -33,9 +32,9 @@ export function CruscottoPage({ chi, hr, onPersone }: { chi: string; hr: boolean
     <div className="cv-tessera"><div className="cv-cifra">{numero(n)}</div><div>{testo}</div>{email && n > 0 && <button type="button" className="cv-testo-link" onClick={() => apri(testo, email)}>Mostra chi<span className="hub-sr">: {testo}</span></button>}</div>
   );
   return <>
-    <Testata sopra={hr ? 'Tutta l’azienda' : 'Io e la mia area'} parola="Cruscotto" />
+    <Testata sopra={tutti ? 'Tutta l’azienda' : 'Io e la mia area'} parola="Cruscotto" />
     <div className="hub-tools">
-      <select className="hub-filter" aria-label="Area" value={area} onChange={e => setArea(e.target.value)}><option value="">Tutte le aree visibili</option>{responsabili.map(r => <option key={r.email} value={r.email}>Area di {trovaPersona(persone, r.email)!.nome}</option>)}</select>
+      <SceltaArea className="hub-filter" aria-label="Area organizzativa" persone={dentro} valore={area} onScegli={setArea} vuoto="Tutte le aree visibili" />
       {livelli.length > 0 && <select className="hub-filter" aria-label="Livello minimo" value={minimo} onChange={e => setMinimo(e.target.value)}><option value="">Qualsiasi livello</option>{livelli.map(l => <option key={l} value={l}>Almeno {l}</option>)}</select>}
       <input className="hub-search" type="search" aria-label={`Cerca in ${nomeTema}`} placeholder="Cerca una voce…" value={cerca} onChange={e => setCerca(e.target.value)} />
     </div>

@@ -1,11 +1,12 @@
 /* Scelta del modello, anteprima e file Word o PDF. Serve al proprio CV, a quello di altre persone e alla conversione. */
 import { useEffect, useMemo, useState } from 'react';
 import { useArchivio } from '../archivio';
-import { anonimizza, daControllare, nomeAnonimo } from '../modelli/anonimo';
+import { anonimizza, daControllare, nomeAnonimo, type Stile } from '../modelli/anonimo';
 import { componi } from '../modelli/contenuto';
 import { LOGO_DARK } from '../modelli/logo';
 import { creaCv, creaWord, nomeFile, scarica, tuttiIModelli, type Formato, type Modello, type ModelloBase } from '../modelli/modelli';
-import type { DocumentoCv } from '../tipi';
+import { nuovoId, type DocumentoCv } from '../tipi';
+import { CaricaModello } from './CaricaModello';
 import { Errore, Riga, messaggio, useAvviso } from '../ui';
 
 export const useModelli = () => {
@@ -13,15 +14,20 @@ export const useModelli = () => {
   return useMemo(() => tuttiIModelli(modelli).filter(m => !modelliSpenti.includes(m.id)), [modelli, modelliSpenti]);
 };
 
+/** Modelli caricati da chi estrae: valgono per questa sessione e solo per lui. */
+let miei: (Modello & { note: string })[] = [];
+
 export function EstraiCv({ cv: originale }: { cv: DocumentoCv }) {
-  const { liste } = useArchivio(), modelli = useModelli(), avvisa = useAvviso();
+  const { liste } = useArchivio(), comuni = useModelli(), avvisa = useAvviso();
+  const [propri, setPropri] = useState(miei), modelli = [...comuni, ...propri];
   const [scelto, setScelto] = useState(''), [errore, setErrore] = useState(''), [occupato, setOccupato] = useState<Formato | null>(null);
-  const [anonimo, setAnonimo] = useState(false), [scritto, setScritto] = useState<string | null>(null);
-  const mostrato = scritto ?? nomeAnonimo(originale.nome);
+  const [anonimo, setAnonimo] = useState(false), [stile, setStile] = useState<Stile>('iniziali'), [scritto, setScritto] = useState<string | null>(null);
+  const mostrato = scritto ?? nomeAnonimo(originale.nome, stile);
   const cv = useMemo(() => (anonimo ? anonimizza(originale, mostrato) : originale), [originale, anonimo, mostrato]);
   const restano = anonimo ? daControllare(originale, cv) : [];
   const m = modelli.find(x => x.id === scelto) ?? modelli[0];
   if (!m) return <Errore>Nessun modello disponibile: HR deve renderne disponibile almeno uno.</Errore>;
+  const proprio = propri.find(x => x.id === m.id);
   const estrai = async (formato: Formato) => {
     setErrore(''); setOccupato(formato);
     try {
@@ -37,17 +43,26 @@ export function EstraiCv({ cv: originale }: { cv: DocumentoCv }) {
         <fieldset className="cv-modelli"><legend>Modello</legend>
           {modelli.map(x => <label key={x.id} className={x === m ? 'scelto' : ''}><input type="radio" name="cv-modello" checked={x === m} onChange={() => setScelto(x.id)} /><span><strong>{x.nome}</strong>{x.descrizione}</span></label>)}
         </fieldset>
-        <label className="cv-spunta"><input type="checkbox" checked={anonimo} onChange={e => setAnonimo(e.target.checked)} /> Anonimizza il CV</label>
+        <details className="cv-altro"><summary>Usa un altro modello, per esempio di una gara</summary>
+          <CaricaModello testo="Trascina qui il modello Word" onPronto={n => {
+            const nuovo = { id: nuovoId(), nome: n.nome, descrizione: n.conAi ? 'Caricato da te e adattato dall’AI. Resta fino alla chiusura della pagina.' : 'Caricato da te. Resta fino alla chiusura della pagina.', file: n.file, note: n.note };
+            miei = [...miei, nuovo]; setPropri(miei); setScelto(nuovo.id); avvisa(n.conAi ? 'Modello adattato: controlla l’anteprima.' : 'Modello pronto.');
+          }} />
+        </details>
+        {proprio?.note && <p className="cv-nota" role="status">Da completare a mano: {proprio.note}</p>}
+        {proprio && <button type="button" className="cv-testo-link" onClick={() => scarica(new Blob([proprio.file as BlobPart]), `Modello_${proprio.nome.replace(/\s+/g, '_')}.docx`)}>Scarica il modello con i segnaposto</button>}
+        <label className="cv-spunta"><input type="checkbox" checked={anonimo} onChange={e => setAnonimo(e.target.checked)} /> CV anonimo</label>
         {anonimo && <>
-          <Riga etichetta="Nome mostrato" suggerimento="Nome e iniziale del cognome: correggilo se la proposta non è giusta.">{id => <input id={id} value={mostrato} onChange={e => setScritto(e.target.value)} />}</Riga>
-          <p className="hub-hint">Il cognome, l’email, i telefoni e i link vengono tolti anche dai testi e dal nome del file. Aziende, date e titoli restano: chi conosce la persona potrebbe riconoscerla.</p>
+          <Riga etichetta="Al posto del nome">{id => <select id={id} value={stile} onChange={e => { setStile(e.target.value as Stile); setScritto(null); }}><option value="iniziali">Iniziali: {nomeAnonimo(originale.nome)}</option><option value="nome">Nome e iniziale: {nomeAnonimo(originale.nome, 'nome')}</option></select>}</Riga>
+          <Riga etichetta="Testo mostrato" suggerimento="Correggilo se la proposta non è giusta.">{id => <input id={id} value={mostrato} onChange={e => setScritto(e.target.value)} />}</Riga>
+          <p className="hub-hint">Vale nel CV e nel nome del file. Email, telefoni, link e nome vengono tolti anche dai testi. Aziende, date e titoli restano: chi conosce la persona potrebbe riconoscerla.</p>
           {restano.length > 0 && <p className="cv-nota" role="status">Il cognome compare anche in: {restano.join(', ')}. Se serve, correggi la voce prima di scaricare.</p>}
         </>}
         <div className="cv-azioni">
           <button type="button" className="hub-btn primary" disabled={!!occupato || (anonimo && !mostrato.trim())} onClick={() => estrai('docx')}>{occupato === 'docx' ? 'Preparo…' : 'Scarica Word'}</button>
           <button type="button" className="hub-chip" disabled={!!occupato || !m.base || (anonimo && !mostrato.trim())} onClick={() => estrai('pdf')}>{occupato === 'pdf' ? 'Preparo…' : 'Scarica PDF'}</button>
         </div>
-        {!m.base && <p className="hub-hint">Per i modelli caricati da HR il PDF arriverà con il collegamento a SharePoint. Dal file Word puoi già salvarlo in PDF.</p>}
+        {!m.base && <p className="hub-hint">Per i modelli caricati si scarica il file Word: da lì puoi salvarlo in PDF.</p>}
         <p className="hub-hint">Il file scaricato non segue più i permessi dell’applicazione: riporta la data di estrazione.</p>
         {errore && <Errore>{errore}</Errore>}
       </div>

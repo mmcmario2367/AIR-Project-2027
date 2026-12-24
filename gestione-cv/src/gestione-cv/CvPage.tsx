@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './gestione-cv.css';
 import { archivioAvviato, avviaArchivio, leggiProfilo, useArchivio } from './archivio';
-import { ruoloDi, trovaPersona } from './gerarchia';
+import { ruoloDi, trovaPersona, vedeTutti } from './gerarchia';
+import { AccessiPage } from './pagine/Accessi';
 import { CruscottoPage } from './pagine/Cruscotto';
 import { DaCvPage } from './pagine/DaCv';
 import { EstraiCv } from './pagine/Estrazione';
@@ -10,6 +11,8 @@ import { ListePage, ModelliPage, RichiestePage } from './pagine/Hr';
 import { ProfiloPage, SezioniPage } from './pagine/MioCv';
 import { PersonePage, type FiltroPersone } from './pagine/Persone';
 import type { RichiestaAi, RispostaAi } from './lettura/leggiConAi';
+import type { RichiestaModello, RispostaModello } from './modelli/prepara';
+import { ServizioModelli } from './pagine/CaricaModello';
 import type { DatiArchivio } from './tipi';
 import { Avviso, Errore, Testata, messaggio } from './ui';
 import { vociPer, type CvView } from './viste';
@@ -23,6 +26,8 @@ export interface CvHost {
   leggiDati?: () => Promise<DatiArchivio>;
   /** lettura di un CV con Claude, tramite un server che custodisce la chiave; se manca, si usano solo le regole */
   chiediAi?: (richiesta: RichiestaAi) => Promise<RispostaAi>;
+  /** inserimento dei segnaposto in un modello Word che non li ha, con lo stesso server */
+  chiediModello?: (richiesta: RichiestaModello) => Promise<RispostaModello>;
 }
 
 export function CvPage({ view, onView, host }: { view: CvView; onView: (v: CvView) => void; host: CvHost }) {
@@ -54,7 +59,7 @@ export function CvPage({ view, onView, host }: { view: CvView; onView: (v: CvVie
     if (errore) return <><Testata sopra="Gestione CV" parola="CV" /><Errore>{errore}</Errore><div className="hub-tools"><button type="button" className="hub-chip" onClick={carica}>Riprova</button></div></>;
     if (!archivioAvviato()) return <><Testata sopra="Gestione CV" parola="CV" /><p className="hub-hint" role="status">Leggo l’archivio dei CV…</p></>;
     if (!trovaPersona(persone, chi)) return <><Testata sopra={host.user.name} parola="CV" /><Errore>Il tuo nome non è nell’organigramma: chiedi a HR di aggiungerti, poi riapri la pagina.</Errore></>;
-    const ruolo = ruoloDi(persone, chi), hr = ruolo === 'hr';
+    const ruolo = ruoloDi(persone, chi), hr = ruolo === 'hr', tutti = vedeTutti(persone, chi);
     if (!vociPer(chi).some(v => v.key === view)) return <><Testata sopra={host.user.name} parola="CV" /><Errore>Questa pagina non è prevista per il tuo ruolo.</Errore><div className="hub-tools"><button type="button" className="hub-chip" onClick={() => onView('profilo')}>Vai al mio profilo</button></div></>;
     const k = `${view}|${chi}`;
     switch (view) {
@@ -66,17 +71,18 @@ export function CvPage({ view, onView, host }: { view: CvView; onView: (v: CvVie
       case 'certificazioni': return <SezioniPage key={k} chi={chi} titolo="certificazioni" sezioni={['certificazioni']} />;
       case 'carica': case 'converti': return <DaCvPage key={k} chi={chi} hr={hr} modo={view} onView={onView} chiediAi={host.chiediAi} />;
       case 'estrazione': return <><Testata sopra={host.user.name} prima="Estrai il mio" parola="CV" /><EstraiCv key={k} cv={leggiProfilo(chi, chi)} /></>;
-      case 'persone': return <PersonePage key={k} chi={chi} hr={hr} filtro={filtro} onFiltro={setFiltro} aperto={aperto} onApri={setAperto} />;
-      case 'cruscotto': return <CruscottoPage key={k} chi={chi} hr={hr} onPersone={f => { setFiltro(f); setAperto(null); onView('persone'); }} />;
+      case 'persone': return <PersonePage key={k} chi={chi} tutti={tutti} filtro={filtro} onFiltro={setFiltro} aperto={aperto} onApri={setAperto} />;
+      case 'cruscotto': return <CruscottoPage key={k} chi={chi} tutti={tutti} onPersone={f => { setFiltro(f); setAperto(null); onView('persone'); }} />;
       case 'richieste': return <RichiestePage key={k} chi={chi} />;
       case 'liste': return <ListePage key={k} chi={chi} />;
       case 'modelli': return <ModelliPage key={k} chi={chi} />;
+      case 'accessi': return <AccessiPage key={k} chi={chi} />;
     }
   };
   return (
     <Avviso.Provider value={avvisa}>
       <main ref={cima} className="hub-main top cv-root">
-        <div className="hub-page">{pagina()}</div>
+        <ServizioModelli.Provider value={host.chiediModello}><div className="hub-page">{pagina()}</div></ServizioModelli.Provider>
         {avviso && <div className="cv-toast" role="status">{avviso}</div>}
       </main>
     </Avviso.Provider>

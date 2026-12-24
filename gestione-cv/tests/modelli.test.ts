@@ -4,7 +4,7 @@ import { valoriPer } from '../src/gestione-cv/modelli/contenuto';
 import { MODELLI_BASE, creaCv, nomeFile } from '../src/gestione-cv/modelli/modelli';
 import { controllaModello, riempiWord } from '../src/gestione-cv/modelli/segnaposto';
 import { wordConSegnaposto } from '../src/gestione-cv/modelli/word';
-import { CV_ESEMPIO } from '../src/gestione-cv/pagine/Hr';
+import { CV_ESEMPIO } from '../src/gestione-cv/pagine/esempio';
 import { liste } from './liste';
 
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';

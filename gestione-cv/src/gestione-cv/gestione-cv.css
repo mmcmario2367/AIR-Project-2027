@@ -147,3 +147,42 @@
 .cv-barra-n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 
 .cv-toast{position:fixed;right:calc(var(--toast-edge,80px) / var(--ui-zoom,1));bottom:20px;z-index:50;max-width:420px;padding:12px 16px;border-left:3px solid var(--aqua);background:var(--green);color:var(--bone);font-size:14px;line-height:1.45}
+
+/* data con calendario */
+.cv-mese{position:relative;display:flex}
+.cv-field .cv-mese>input{padding-right:46px}
+.cv-field .cv-mese>input:disabled{background:var(--sabbia)}
+.cv-mese>button{position:absolute;inset:0 0 0 auto;width:42px;display:grid;place-items:center;border:0;background:none;color:var(--green);cursor:pointer}
+.cv-mese>button:disabled{opacity:.4;cursor:default}
+.cv-mese>button:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.cv-calendario{padding:10px}
+.cv-calendario:popover-open{gap:10px}
+.cv-calendario-anno{display:grid;grid-template-columns:36px 1fr 36px;gap:6px}
+.cv-field .cv-calendario-anno select{min-height:36px;padding:5px 8px;font-weight:700}
+.cv-calendario button{min-height:36px;border:1px solid transparent;background:none;color:var(--green);font:700 14px/1 var(--font);cursor:pointer}
+.cv-calendario button:hover,.cv-calendario button:focus-visible{border-color:var(--green);outline:0}
+.cv-calendario button[aria-pressed="true"]{background:var(--green);color:var(--bone)}
+.cv-calendario-mesi{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cv-calendario-piede{display:flex;justify-content:space-between;border-top:1px solid var(--sabbia);padding-top:6px}
+.cv-calendario-piede button{padding:0 8px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+/* filtri concatenabili */
+.cv-filtri{display:flex;flex-direction:column;gap:12px}
+.cv-filtri-riga{display:grid;grid-template-columns:170px minmax(180px,1fr) minmax(150px,220px) auto;gap:10px;align-items:center}
+.cv-filtri-riga>strong{font-size:13px;color:var(--green)}
+.cv-filtri select{width:100%;min-height:38px;padding:9px 11px;border:1.5px solid var(--sabbia);border-radius:0;background:#fff;color:var(--grafite);font:400 14px/1.45 var(--font)}
+.cv-filtri .cv-tendina-cerca{width:100%;min-height:38px;padding:9px 15px;border:0;border-bottom:1px solid var(--sabbia);font:400 14px/1.45 var(--font)}
+.cv-filtri .cv-filtri-piu{width:auto;min-width:220px}
+@media (max-width:760px){.cv-filtri-riga{grid-template-columns:1fr auto}.cv-filtri-riga>:not(button):not(strong){grid-column:1/-1}}
+
+/* scelta del lettore, passaggio da Copilot e modelli propri */
+.cv-lettori{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.cv-lettori legend{grid-column:1/-1}
+.cv-copilot ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.5}
+.cv-copilot li>.cv-azioni,.cv-copilot li>.cv-field{margin-top:8px}
+.cv-copilot a.hub-chip{display:inline-flex;align-items:center;text-decoration:none}
+.cv-copilot details{margin-top:8px}
+.cv-copilot details textarea{box-sizing:border-box;width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--sabbia);font:400 12px/1.5 var(--font)}
+.cv-copilot summary,.cv-altro summary{color:var(--green);font-weight:700;font-size:13px;cursor:pointer}
+.cv-altro[open]{display:flex;flex-direction:column;gap:12px}
+.cv-altro[open]>summary{margin-bottom:10px}

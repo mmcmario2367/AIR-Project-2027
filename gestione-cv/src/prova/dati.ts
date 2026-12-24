@@ -2,27 +2,27 @@
 import type { DatiArchivio, Liste, Persona, Profilo, Richiesta } from '../gestione-cv/tipi';
 
 const posta = (nome: string) => `${nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').replace(/ /g, '.')}@example.com`;
-const persona = (nome: string, responsabile: string | null, unita: string, hr = false): Persona => ({ nome, email: posta(nome), responsabile: responsabile && posta(responsabile), unita, ...(hr && { hr }) });
+/** Organigramma di esempio nei quattro livelli: area, direzione, divisione, unit. I nomi veri vanno presi dall'organigramma aziendale. */
+const persona = (nome: string, responsabile: string | null, org: string, altro: Partial<Persona> = {}): Persona => ({ nome, email: posta(nome), responsabile: responsabile && posta(responsabile), org: org.split(' / ').filter(Boolean), ...altro });
 
-const DEL = 'Delivery', DATI = 'Dati e intelligenza artificiale', DIG = 'Digital Experience', INF = 'Infrastrutture';
 export const PERSONE: Persona[] = [
-  persona('Elena Marchetti', null, 'Direzione'),
-  persona('Mario Rossi', 'Elena Marchetti', DEL),
-  persona('Giulia Bianchi', 'Mario Rossi', DEL),
-  persona('Luca Ferri', 'Giulia Bianchi', DEL),
-  persona('Sara Conti', 'Giulia Bianchi', DEL),
-  persona('Davide Greco', 'Luca Ferri', DEL),
-  persona('Marta Villa', 'Luca Ferri', DEL),
-  persona('Paolo Neri', 'Mario Rossi', INF),
-  persona('Chiara Fontana', 'Paolo Neri', INF),
-  persona('Andrea Sala', 'Paolo Neri', INF),
-  persona('Francesca Riva', 'Elena Marchetti', DATI),
-  persona('Tommaso Gatti', 'Francesca Riva', DATI),
-  persona('Irene Costa', 'Francesca Riva', DATI),
-  persona('Nicola Serra', 'Elena Marchetti', DIG),
-  persona('Alice Moro', 'Nicola Serra', DIG),
-  persona('Valentina Longo', 'Elena Marchetti', 'Risorse umane', true),
-  persona('Stefano Barbieri', 'Valentina Longo', 'Risorse umane', true)
+  persona('Elena Marchetti', null, 'Direzione generale', { visibilita: 'completa' }),
+  persona('Mario Rossi', 'Elena Marchetti', 'Delivery'),
+  persona('Giulia Bianchi', 'Mario Rossi', 'Delivery / Sviluppo software / Applicazioni enterprise'),
+  persona('Luca Ferri', 'Giulia Bianchi', 'Delivery / Sviluppo software / Applicazioni enterprise / Unit Java'),
+  persona('Sara Conti', 'Giulia Bianchi', 'Delivery / Sviluppo software / Applicazioni enterprise / Unit Analisi'),
+  persona('Davide Greco', 'Luca Ferri', 'Delivery / Sviluppo software / Applicazioni enterprise / Unit Java'),
+  persona('Marta Villa', 'Luca Ferri', 'Delivery / Sviluppo software / Applicazioni enterprise / Unit Front end'),
+  persona('Paolo Neri', 'Mario Rossi', 'Delivery / Esercizio / Infrastrutture'),
+  persona('Chiara Fontana', 'Paolo Neri', 'Delivery / Esercizio / Infrastrutture / Unit Cloud'),
+  persona('Andrea Sala', 'Paolo Neri', 'Delivery / Esercizio / Infrastrutture / Unit Sistemi'),
+  persona('Francesca Riva', 'Elena Marchetti', 'Innovazione / Dati e intelligenza artificiale', { visibilita: 'completa' }),
+  persona('Tommaso Gatti', 'Francesca Riva', 'Innovazione / Dati e intelligenza artificiale / Data science / Unit Modelli'),
+  persona('Irene Costa', 'Francesca Riva', 'Innovazione / Dati e intelligenza artificiale / Data platform / Unit Integrazione dati'),
+  persona('Nicola Serra', 'Elena Marchetti', 'Innovazione / Digital experience'),
+  persona('Alice Moro', 'Nicola Serra', 'Innovazione / Digital experience / Design / Unit UX e UI'),
+  persona('Valentina Longo', 'Elena Marchetti', 'Corporate / Risorse umane', { hr: true }),
+  persona('Stefano Barbieri', 'Valentina Longo', 'Corporate / Risorse umane / Amministrazione del personale', { hr: true })
 ];
 
 const MAG = 'Secondo Ciclo (Laurea Magistrale)', TRI = 'Primo Ciclo (Laurea Triennale)', DIP = 'Scuola secondaria (di secondo grado)', MAS = 'Terzo Ciclo (Master)';

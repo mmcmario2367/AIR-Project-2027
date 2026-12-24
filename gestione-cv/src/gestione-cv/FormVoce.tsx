@@ -1,8 +1,9 @@
 /* Finestra per aggiungere o modificare una voce di qualsiasi sezione, con i valori delle liste validate. */
 import { useState } from 'react';
+import { CampoMese } from './CampoMese';
 import { Tendina } from './Tendina';
 import { proponiVoce, useArchivio } from './archivio';
-import { GRUPPO_LISTA, SEZIONE, completa, controlla, FUORI_LISTA, gruppiDi, type Campo, type Errori } from './campi';
+import { GRUPPO_LISTA, SEZIONE, completa, controlla, erroreAnno, FUORI_LISTA, gruppiDi, type Campo, type Errori } from './campi';
 import { conta, leggiData, mostraData, pulisci, simili } from './testo';
 import type { NomeLista, Sezione, Voce } from './tipi';
 import { Errore, Finestra, Riga, messaggio, useAvviso } from './ui';
@@ -16,7 +17,7 @@ export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSa
 }) {
   const { liste } = useArchivio(), avvisa = useAvviso();
   const def = SEZIONE[sezione];
-  const [v, setV] = useState<Voce>(() => ({ ...iniziale, ...Object.fromEntries(def.campi.filter(c => c.tipo === 'data').map(c => [c.k, mostraData(iniziale[c.k] ?? '')])) }));
+  const [v, setV] = useState<Voce>(() => ({ ...completa(sezione, iniziale, liste), ...Object.fromEntries(def.campi.filter(c => c.tipo === 'data').map(c => [c.k, mostraData(iniziale[c.k] ?? '')])) }));
   const [dominio, setDominio] = useState('');
   const [errori, setErrori] = useState<Errori>({}), [generale, setGenerale] = useState('');
   const [toccata, setToccata] = useState(false);
@@ -27,8 +28,10 @@ export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSa
   const togliSeFuori = (lista: NomeLista, k: string, gruppo: string) => {
     if (!libera && gruppo) setV(p => (liste[lista].some(x => x.nome === p[k] && x.gruppi?.includes(gruppo)) ? p : { ...p, [k]: '' }));
   };
+  const enti = sezione === 'certificazioni' ? gruppiDi(liste, 'certificazioni') : [];
+  const gruppoDi = (c: Campo) => (c.secondo ? v[c.secondo] : c.lista === 'tecniche' ? dominio : c.lista === 'certificazioni' && enti.includes(v.ente) ? v.ente : '');
   const voci = (c: Campo) => {
-    const filtro = c.secondo ? v[c.secondo] : c.lista === 'tecniche' ? dominio : '';
+    const filtro = gruppoDi(c);
     return filtro ? liste[c.lista!].filter(x => x.gruppi?.includes(filtro)) : liste[c.lista!];
   };
   const salva = () => {
@@ -50,7 +53,7 @@ export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSa
   };
 
   if (proposta) return (
-    <FormProposta chi={chi} lista={proposta.campo.lista!} nome={proposta.nome} gruppo={proposta.campo.secondo ? v[proposta.campo.secondo] : proposta.campo.lista === 'tecniche' ? dominio : ''}
+    <FormProposta chi={chi} lista={proposta.campo.lista!} nome={proposta.nome} gruppo={gruppoDi(proposta.campo)}
       onChiudi={() => setProposta(null)} onFatto={n => { setProposta(null); avvisa(`«${n}» è stata inviata a HR. Potrai selezionarla dopo l’approvazione.`); }} />
   );
   return (
@@ -64,22 +67,32 @@ export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSa
             <select id={id} value={dominio} onChange={e => { setDominio(e.target.value); togliSeFuori('tecniche', 'voce', e.target.value); }}><option value="">Tutti i domini</option>{gruppiDi(liste, 'tecniche').map(g => <option key={g}>{g}</option>)}</select>
           )}</Riga>
         )}
+        {sezione === 'certificazioni' && (
+          <Riga etichetta="Ente" larga suggerimento={v.ente ? undefined : 'Cerca l’ente per accorciare l’elenco delle certificazioni.'}>{id => (
+            <Tendina id={id} valore={v.ente ?? ''} voci={enti} facoltativo vuoto="Tutti gli enti" onScegli={x => { metti('ente', x); togliSeFuori('certificazioni', 'voce', x); }} {...(libera && { onScritto: (x: string) => metti('ente', x) })} />
+          )}</Riga>
+        )}
         {def.campi.map(c => {
+          if (c.tipo === 'flag') return <label key={c.k} className="cv-spunta larga"><input type="checkbox" checked={!!v[c.k]} onChange={e => { metti(c.k, e.target.checked ? 'sì' : ''); if (e.target.checked) metti('scadenza', ''); }} /> {c.etichetta}</label>;
           const fuori = errori[c.k] === FUORI_LISTA;
           return (
             <Riga key={c.k} etichetta={c.etichetta} obbligatorio={c.obbligatorio && (!libera || c.k === 'voce')} larga={c.tipo === 'lungo' || c.k === 'voce' || (sezione === 'istruzione' && c.k === 'livello')}
               suggerimento={c.suggerimento ?? (c.tipo === 'lista' ? conta(voci(c).length, 'voce', 'voci') + ' nell’elenco.' : undefined)}
               errore={errori[c.k] && <>{errori[c.k]}{fuori && <> Scegline uno dall’elenco oppure <button type="button" className="cv-testo-link" onClick={() => setProposta({ campo: c, nome: pulisci(v[c.k]) })}>proponilo a HR</button>.</>}</>}>
-              {(id, aria) => c.tipo === 'lista' ? (
+              {(id, aria) => c.tipo === 'suggerita' ? (
+                <Tendina id={id} {...aria} valore={v[c.k] ?? ''} voci={voci(c).map(x => x.nome)} vuoto="Scegli o scrivi…" onScegli={x => metti(c.k, x)} onScritto={x => metti(c.k, x)} />
+              ) : c.tipo === 'lista' ? (
                 <Tendina id={id} {...aria} valore={v[c.k] ?? ''} voci={voci(c).map(x => x.nome)} facoltativo={!c.obbligatorio} vuoto={c.obbligatorio ? 'Scegli…' : 'Non indicato'}
-                  onScegli={x => metti(c.k, x)} {...(libera ? { onScritto: (x: string) => metti(c.k, x) } : { onProponi: (x: string) => setProposta({ campo: c, nome: x }) })} />
+                  onScegli={x => { metti(c.k, x); if (c.lista === 'certificazioni' && x) metti('ente', liste.certificazioni.find(y => y.nome === x)?.gruppi?.[0] ?? v.ente); }} {...(libera ? { onScritto: (x: string) => metti(c.k, x) } : { onProponi: (x: string) => setProposta({ campo: c, nome: x }) })} />
               ) : c.tipo === 'scelta' ? (
-                <select id={id} {...aria} value={v[c.k] ?? ''} onChange={e => { metti(c.k, e.target.value); const legato = def.campi.find(x => x.secondo === c.k); if (legato) togliSeFuori(legato.lista!, legato.k, e.target.value); }}>
+                <select id={id} {...aria} value={v[c.k] ?? ''} onChange={e => { metti(c.k, e.target.value); const legato = def.campi.find(x => x.secondo === c.k); if (legato?.tipo === 'lista') togliSeFuori(legato.lista!, legato.k, e.target.value); }}>
                   <option value="">{c.obbligatorio ? 'Scegli…' : 'Non indicato'}</option>
                   {[...new Set([...c.scelte!(liste), ...(libera && v[c.k] ? [v[c.k]] : [])])].map(x => <option key={x}>{x}</option>)}
                 </select>
               ) : c.tipo === 'lungo' ? <textarea id={id} {...aria} rows={5} value={v[c.k] ?? ''} onChange={e => metti(c.k, e.target.value)} />
-                : <input id={id} {...aria} value={v[c.k] ?? ''} inputMode={c.tipo === 'anno' ? 'numeric' : undefined} onChange={e => metti(c.k, e.target.value)} />}
+                : c.tipo === 'data' ? <CampoMese id={id} {...aria} valore={v[c.k] ?? ''} onCambia={x => metti(c.k, x)} disabled={c.k === 'scadenza' && !!v.perpetua} vuoto={c.k === 'al' ? 'In corso' : undefined} />
+                : c.tipo === 'anno' ? <input id={id} {...aria} value={v[c.k] ?? ''} inputMode="numeric" maxLength={4} placeholder="AAAA" onChange={e => { const x = e.target.value.replace(/\D/g, ''); metti(c.k, x); if (x.length === 4 && erroreAnno(x)) setErrori(p => ({ ...p, [c.k]: erroreAnno(x) })); }} onBlur={() => { const x = v[c.k] ?? ''; if (x && erroreAnno(x)) setErrori(p => ({ ...p, [c.k]: erroreAnno(x) })); }} />
+                : <input id={id} {...aria} value={v[c.k] ?? ''} onChange={e => metti(c.k, e.target.value)} />}
             </Riga>
           );
         })}

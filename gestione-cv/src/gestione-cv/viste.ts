@@ -2,7 +2,7 @@
 import { archivioAvviato, inAttesa, leggiStato, useArchivio } from './archivio';
 import { ruoloDi, type RuoloApp } from './gerarchia';
 
-export type CvView = 'profilo' | 'competenze' | 'lingue' | 'certificazioni' | 'esperienze' | 'istruzione' | 'carica' | 'converti' | 'estrazione' | 'persone' | 'cruscotto' | 'richieste' | 'liste' | 'modelli';
+export type CvView = 'profilo' | 'competenze' | 'lingue' | 'certificazioni' | 'esperienze' | 'istruzione' | 'carica' | 'converti' | 'estrazione' | 'persone' | 'cruscotto' | 'richieste' | 'liste' | 'modelli' | 'accessi';
 export interface CvItem { key: CvView; label: string; icon: string; ruoli?: RuoloApp[]; count?: string }
 
 export const CV_LABEL = 'Gestione CV';
@@ -22,13 +22,14 @@ export const CV_ITEMS: CvItem[] = [
   { key: 'cruscotto', label: 'Cruscotto', icon: 'M4 20V10M10 20V4M16 20v-7M21 20H3', ruoli: ALTRI },
   { key: 'richieste', label: 'Richieste in attesa', icon: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', ruoli: HR },
   { key: 'liste', label: 'Liste validate', icon: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1', ruoli: HR },
-  { key: 'modelli', label: 'Modelli di CV', icon: 'M4 4h16v16H4zM4 9h16M9 9v11', ruoli: HR }
+  { key: 'modelli', label: 'Modelli di CV', icon: 'M4 4h16v16H4zM4 9h16M9 9v11', ruoli: HR },
+  { key: 'accessi', label: 'Visibilità dei CV', icon: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 100 6 3 3 0 000-6z', ruoli: HR }
 ];
 export const CV_GROUPS: [title: string, keys: string[]][] = [
   ['Il mio CV', ['profilo', 'competenze', 'esperienze', 'istruzione', 'lingue', 'certificazioni']],
   ['Documenti', ['carica', 'converti', 'estrazione']],
   ['Persone', ['persone', 'cruscotto']],
-  ['Gestione HR', ['richieste', 'liste', 'modelli']]
+  ['Gestione HR', ['richieste', 'liste', 'modelli', 'accessi']]
 ];
 
 /** Voci visibili a un utente. Finché l'archivio non è letto, il ruolo non è noto e restano solo quelle di tutti. */

@@ -21,6 +21,6 @@ it('ricontrolla con le liste ciò che risponde Claude', () => {
   expect(e.trovate[0].voce.livello).toBe('');
   expect(e.trovate[2].nota).toContain('verifica');
   expect(e.trovate[3].voce).toMatchObject({ settore: '', cliente: '', dal: '', descrizione: 'a\nb' });
-  expect(e.trovate[3].nota).toContain('Ignoto');
+  expect(e.trovate[3].voce.azienda).toBe('Alfa, cliente Ignoto');
   expect(e.nonUsate).toEqual(['Nuoto']);
 });

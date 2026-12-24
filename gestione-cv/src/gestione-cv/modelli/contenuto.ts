@@ -1,4 +1,5 @@
 /* Contenuto di un CV pronto per essere impaginato: i segnaposto dei file Word e i blocchi per anteprima e PDF. */
+import { anniDiEsperienza } from '../conteggi';
 import { giorno, mostraData, oggi, periodo } from '../testo';
 import type { DocumentoCv, Esperienza, Liste } from '../tipi';
 import type { ModelloBase } from './modelli';
@@ -7,6 +8,8 @@ const unisci = (parti: string[], tra = ' · ') => parti.filter(Boolean).join(tra
 const conLivello = (v: { voce: string; livello: string }) => (v.livello ? `${v.voce} (${v.livello.toLowerCase()})` : v.voce);
 /** Dalla più recente: prima quelle in corso, poi per data di fine e di inizio. */
 export const perData = (a: Esperienza, b: Esperienza) => (b.al || '9999').localeCompare(a.al || '9999') || b.dal.localeCompare(a.dal);
+
+const validita = (c: { scadenza: string; perpetua?: string }) => (c.perpetua ? 'perpetua' : c.scadenza && `valida fino a ${mostraData(c.scadenza)}`);
 
 function perDominio(cv: DocumentoCv, liste: Liste) {
   const domini = new Map(liste.tecniche.map(v => [v.nome, v.gruppi ?? []]));
@@ -33,16 +36,16 @@ export type Valori = { [nome: string]: string | boolean | Valori[] };
 
 export function valoriPer(cv: DocumentoCv, liste: Liste): Valori {
   const v: Valori = {
-    nome: cv.nome, ruolo: cv.ruolo, email: cv.email, sintesi: cv.sintesi, data_estrazione: giorno(oggi()),
+    nome: cv.nome, ruolo: cv.ruolo, email: cv.email, sintesi: cv.sintesi, data_estrazione: giorno(oggi()), anni_esperienza: cv.esperienze.some(e => e.dal) ? String(Math.floor(anniDiEsperienza(cv.esperienze))) : '',
     elenco_tecniche: cv.tecniche.map(conLivello).join(', '),
     elenco_soft: cv.soft.map(s => s.voce).join(', '),
     elenco_lingue: cv.lingue.map(l => (l.livello ? `${l.voce} (${l.livello})` : l.voce)).join(', '),
-    esperienze: [...cv.esperienze].sort(perData).map(e => ({ periodo: periodo(e.dal, e.al), ruolo: e.voce, azienda: e.azienda, cliente: e.cliente, settore: e.settore, ha_contesto: !!(e.azienda || e.cliente || e.settore), contesto_esteso: unisci([e.azienda, e.cliente && `cliente ${e.cliente}`, e.settore && `settore ${e.settore}`], ', '), contesto: unisci([e.azienda, e.cliente && `Cliente: ${e.cliente}`, e.settore]), descrizione: e.descrizione })),
+    esperienze: [...cv.esperienze].sort(perData).map(e => ({ periodo: periodo(e.dal, e.al), ruolo: e.voce, azienda: e.azienda, cliente: e.cliente ?? '', settore: e.settore, ha_contesto: !!(e.azienda || e.cliente || e.settore), contesto_esteso: unisci([e.azienda, e.cliente && `cliente ${e.cliente}`, e.settore && `settore ${e.settore}`], ', '), contesto: unisci([e.azienda, e.cliente && `Cliente: ${e.cliente}`, e.settore]), descrizione: e.descrizione })),
     istruzione: [...cv.istruzione].sort((a, b) => b.anno.localeCompare(a.anno)).map(t => ({ anno: t.anno, titolo: t.voce, livello: t.livello, istituto: t.istituto, ha_contesto: !!(t.istituto || t.livello), contesto_esteso: unisci([t.istituto, t.livello], ', '), contesto: unisci([t.livello, t.istituto]) })),
     lingue: cv.lingue.map(l => ({ lingua: l.voce, livello: l.livello })),
     madrelingua: cv.lingue.filter(madre).map(l => l.voce).join(', '),
     altre_lingue: cv.lingue.filter(l => !madre(l)).map(l => ({ lingua: l.voce, livello: livelloQcer(l.livello) })),
-    certificazioni: [...cv.certificazioni].sort((a, b) => b.conseguita.localeCompare(a.conseguita)).map(c => ({ certificazione: c.voce, ente: c.ente, conseguita: mostraData(c.conseguita), scadenza: mostraData(c.scadenza), ha_contesto: !!(c.ente || c.scadenza), contesto_esteso: unisci([c.ente, c.scadenza && `valida fino a ${mostraData(c.scadenza)}`], ', '), contesto: unisci([c.ente, c.scadenza && `valida fino a ${mostraData(c.scadenza)}`]) })),
+    certificazioni: [...cv.certificazioni].sort((a, b) => b.conseguita.localeCompare(a.conseguita)).map(c => ({ certificazione: c.voce, ente: c.ente, conseguita: mostraData(c.conseguita), scadenza: c.perpetua ? 'Perpetua' : mostraData(c.scadenza), ha_contesto: !!(c.ente || c.scadenza || c.perpetua), contesto_esteso: unisci([c.ente, validita(c)], ', '), contesto: unisci([c.ente, validita(c)]) })),
     tecniche: cv.tecniche.map(s => ({ competenza: s.voce, livello: s.livello })),
     domini: perDominio(cv, liste),
     soft: cv.soft.map(s => ({ competenza: s.voce }))

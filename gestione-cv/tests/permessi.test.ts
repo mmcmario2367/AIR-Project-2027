@@ -26,7 +26,7 @@ it('nessuno modifica il profilo di un altro, nemmeno HR o il responsabile', () =
   expect(leggiProfilo(MARTA, MARTA).soft.some(s => s.voce === 'Problem solving')).toBe(true);
 });
 it('una gerarchia che torna su sé stessa non blocca il calcolo', () => {
-  const p = (email: string, responsabile: string) => ({ email, nome: email, responsabile, unita: '' });
+  const p = (email: string, responsabile: string) => ({ email, nome: email, responsabile, org: [] });
   expect(areaDi([p('a', 'b'), p('b', 'a')], 'a').map(x => x.email)).toEqual(['b']);
 });
 it('le pagine riservate compaiono solo a chi ne ha il ruolo', () => {

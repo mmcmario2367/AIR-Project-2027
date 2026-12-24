@@ -25,17 +25,35 @@ export function areaDi(persone: Persona[], email: string): Persona[] {
   return area;
 }
 
-export function ruoloDi(persone: Persona[], email: string): RuoloApp {
-  if (trovaPersona(persone, email)?.hr) return 'hr';
-  return persone.some(p => p.responsabile && uguale(p.responsabile, email)) ? 'responsabile' : 'dipendente';
+/** HR e le figure apicali con visibilità completa (es. CEO e Director). */
+export function vedeTutti(persone: Persona[], email: string): boolean {
+  const io = trovaPersona(persone, email);
+  return !!io && (!!io.hr || io.visibilita === 'completa');
 }
 
-/** Sé stessi, più la propria area per un responsabile e tutti per HR. */
+export function ruoloDi(persone: Persona[], email: string): RuoloApp {
+  if (trovaPersona(persone, email)?.hr) return 'hr';
+  return vedeTutti(persone, email) || persone.some(p => p.responsabile && uguale(p.responsabile, email)) ? 'responsabile' : 'dipendente';
+}
+
+/** Cono di visibilità: sé stessi, più tutti i livelli sotto di sé per un responsabile e l'intera azienda per chi ha visibilità completa. */
 export function visibiliA(persone: Persona[], email: string): Persona[] {
   const io = trovaPersona(persone, email);
   if (!io) return [];
-  return io.hr ? persone : [io, ...areaDi(persone, email)];
+  return vedeTutti(persone, email) ? persone : [io, ...areaDi(persone, email)];
 }
 export const puoVedere = (persone: Persona[], chi: string, email: string) => visibiliA(persone, chi).some(p => uguale(p.email, email));
 /** Solo l'interessato modifica il proprio profilo: né HR né il responsabile. */
 export const puoModificare = (chi: string, email: string) => uguale(chi, email);
+
+/* Organigramma */
+
+export interface Nodo { chiave: string; nome: string; livello: number }
+const percorso = (p: Persona, fino: number) => p.org.slice(0, fino).join(' > ');
+/** Nodi in cui c'è almeno una delle persone indicate, in ordine di albero. */
+export function nodiOrg(persone: Persona[]): Nodo[] {
+  const nodi = new Map<string, Nodo>();
+  for (const p of persone) p.org.forEach((nome, livello) => nodi.set(percorso(p, livello + 1), { chiave: percorso(p, livello + 1), nome, livello }));
+  return [...nodi.values()].sort((a, b) => a.chiave.localeCompare(b.chiave, 'it'));
+}
+export const inNodo = (p: Persona | undefined, chiave: string) => !!p && p.org.some((_, i) => percorso(p, i + 1) === chiave);

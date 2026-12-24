@@ -57,7 +57,17 @@ Il pacchetto `xlsx` è alla versione usata dal portale, la 0.18.5, che ha vulner
 
 ## CV anonimi
 
-`modelli/anonimo.ts` prepara il CV con nome e iniziale del cognome prima di passarlo ai modelli, quindi vale per anteprima, Word, PDF, modelli caricati e raccolte .zip. Toglie email, telefoni, link e cognome dai testi; in aziende, clienti e istituti toglie solo il nome completo e segnala il cognome se resta. È una pseudonimizzazione: il percorso professionale può ancora far riconoscere la persona.
+`modelli/anonimo.ts` prepara il CV con le iniziali, oppure con nome e iniziale del cognome, prima di passarlo ai modelli: vale per anteprima, Word, PDF, modelli caricati e raccolte .zip. Toglie email, telefoni, link e nome dai testi; in aziende, clienti e istituti toglie solo il nome completo e segnala il cognome se resta. È una pseudonimizzazione: il percorso professionale può ancora far riconoscere la persona.
+
+## Copilot 365 e modelli di gara
+
+Le istruzioni per l'AI stanno in `lettura/istruzioni.json`, usato dal server per Claude e dalla pagina per Copilot. Con Copilot non c'è collegamento diretto: `lettura/copilot.ts` prepara la richiesta e legge la risposta incollata. Il collegamento automatico richiede una licenza Microsoft 365 Copilot per ogni utente e un'applicazione Entra con autorizzazioni delegate approvate dall'IT; basterà allora fornire `chiediAi` e `chiediModello` nell'oggetto `host`.
+
+`modelli/prepara.ts` adatta un file Word senza segnaposto: l'AI riceve i paragrafi numerati e restituisce un elenco di modifiche, che il codice applica al file e controlla con `controllaModello`. Se trova problemi, Claude riceve la correzione una seconda volta.
+
+## Visibilità e organigramma
+
+`gerarchia.ts` calcola il cono di visibilità dai riporti (`responsabile`). `visibilita: 'completa'` apre tutti i CV in consultazione alle figure apicali e la assegna solo HR. `org` contiene area, direzione, divisione e unit: i valori in `src/prova/dati.ts` sono inventati.
 
 ## Modelli Word
 

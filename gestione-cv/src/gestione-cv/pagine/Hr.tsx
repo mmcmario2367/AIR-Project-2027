@@ -4,12 +4,13 @@ import { accendiModello, aggiungiModello, approvaRichiesta, respingiRichiesta, r
 import { ETICHETTA_LISTA, GRUPPO_LISTA, gruppiDi } from '../campi';
 import { leggiFileListe, riepilogo, type Importazione } from '../dati/importaListe';
 import { trovaPersona } from '../gerarchia';
-import { valoriPer } from '../modelli/contenuto';
 import { MODELLI_BASE, scarica, tuttiIModelli, type Modello } from '../modelli/modelli';
 import { chiave, conta, giorno, numero, simili } from '../testo';
-import { NOMI_LISTE, nuovoId, type DocumentoCv, type Liste, type NomeLista, type Richiesta } from '../tipi';
+import { NOMI_LISTE, nuovoId, type Liste, type NomeLista, type Richiesta } from '../tipi';
 import { Errore, Finestra, Riga, Testata, Vuoto, ZonaFile, messaggio, useAvviso } from '../ui';
+import { CaricaModello, type ModelloPronto } from './CaricaModello';
 import { Anteprima } from './Estrazione';
+import { CV_ESEMPIO } from './esempio';
 
 /* Richieste */
 
@@ -117,37 +118,17 @@ function ConfermaListe({ letta, attuali, onConferma, onChiudi }: { letta: Import
 
 /* Modelli */
 
-/** CV inventato, per mostrare un modello e controllare i segnaposto. */
-export const CV_ESEMPIO: DocumentoCv = {
-  nome: 'Mario Rossi', ruolo: 'Developer Sr', email: 'mario.rossi@example.com', sintesi: 'Sviluppo servizi web e accompagno il gruppo dall’analisi al rilascio.',
-  tecniche: [{ id: '1', voce: 'Java', livello: 'Esperto' }, { id: '2', voce: 'SQL', livello: 'Avanzato' }, { id: '3', voce: 'Docker', livello: 'Intermedio' }],
-  soft: [{ id: '1', voce: 'Problem solving' }, { id: '2', voce: 'Lavoro di squadra' }],
-  lingue: [{ id: '1', voce: 'Italiano', livello: 'C2 - Madrelingua' }, { id: '2', voce: 'Inglese', livello: 'B2' }],
-  certificazioni: [{ id: '1', voce: 'Professional Scrum Master I', ente: 'Scrum.org', conseguita: '2024-05', scadenza: '' }],
-  esperienze: [{ id: '1', voce: 'Developer Sr', azienda: 'Azienda di prova Alfa', settore: 'Utility', cliente: '', dal: '2021-03', al: '', descrizione: 'Sviluppo di servizi e definizione delle prove automatiche.' }, { id: '2', voce: 'Developer', azienda: 'Società di prova Beta', settore: 'Media', cliente: '', dal: '2016-09', al: '2021-02', descrizione: 'Sviluppo di applicazioni web.' }],
-  istruzione: [{ id: '1', voce: 'Informatica', livello: 'Secondo Ciclo (Laurea Magistrale)', istituto: 'Università di Esempio', anno: '2016' }]
-};
-
 export function ModelliPage({ chi }: { chi: string }) {
-  const { modelli, modelliSpenti, liste } = useArchivio(), avvisa = useAvviso(), tutti = useMemo(() => tuttiIModelli(modelli), [modelli]);
-  const [leggo, setLeggo] = useState(''), [errori, setErrori] = useState<string[]>([]), [scelto, setScelto] = useState('standard'), [daTogliere, setDaTogliere] = useState<Modello | null>(null);
+  const { modelli, modelliSpenti } = useArchivio(), avvisa = useAvviso(), tutti = useMemo(() => tuttiIModelli(modelli), [modelli]);
+  const [note, setNote] = useState(''), [scelto, setScelto] = useState('standard'), [daTogliere, setDaTogliere] = useState<Modello | null>(null);
   const mostrato = tutti.find(m => m.id === scelto) ?? tutti[0], accesi = tutti.filter(m => !modelliSpenti.includes(m.id)).length;
-  const carica = async ([file]: File[]) => {
-    setErrori([]); setLeggo(`Controllo ${file.name}…`);
-    try {
-      const { controllaModello } = await import('../modelli/segnaposto');
-      const dati = new Uint8Array(await file.arrayBuffer()), problemi = await controllaModello(dati, valoriPer(CV_ESEMPIO, liste));
-      if (problemi.length) setErrori(problemi);
-      else { const id = nuovoId(); aggiungiModello(chi, { id, nome: file.name.replace(/\.docx$/i, ''), file: dati }); setScelto(id); avvisa('Modello caricato: ora si può scegliere.'); }
-    } catch (e) { setErrori([messaggio(e)]); }
-    setLeggo('');
-  };
+  const pronto = (m: ModelloPronto) => { const id = nuovoId(); aggiungiModello(chi, { id, nome: m.nome, file: m.file }); setScelto(id); setNote(m.note); avvisa(m.conAi ? 'Modello adattato: controlla l’anteprima.' : 'Modello caricato: ora si può scegliere.'); };
   const scaricaBase = async (m: Modello) => scarica(new Blob([((m.file ?? await (await import('../modelli/word')).wordConSegnaposto(m.base!)) as BlobPart)]), `Modello_${m.nome.replace(/\s+/g, '_')}.docx`);
   return <>
     <Testata sopra="Gestione HR" prima="Modelli di" parola="CV" />
-    <p className="hub-hint">Un modello è un file Word con segnaposto come {'{{nome}}'}. Il modo più semplice per crearne uno è scaricare un modello esistente, cambiarne l’aspetto in Word e caricarlo qui.</p>
-    <ZonaFile accetta=".docx" testo="Trascina qui un modello Word" occupata={leggo} onFile={carica} />
-    {errori.length > 0 && <Errore>Il modello non è stato caricato. {errori.join(' ')}</Errore>}
+    <p className="hub-hint">Un modello è un file Word con segnaposto come {'{{nome}}'}. Puoi scaricare un modello esistente, cambiarne l’aspetto in Word e caricarlo qui, oppure caricare un documento senza segnaposto e farli inserire all’AI.</p>
+    <CaricaModello testo="Trascina qui un modello Word" onPronto={pronto} />
+    {note && <p className="cv-nota" role="status">Da completare a mano nel modello: {note}</p>}
     <div className="hub-table-card"><table className="hub-table"><thead><tr><th>Modello</th><th>Disponibile</th><th><span className="hub-sr">Azioni</span></th></tr></thead><tbody>{tutti.map(m => {
       const acceso = !modelliSpenti.includes(m.id);
       return <tr key={m.id}><td><div className="cv-voce">{m.nome}</div><div className="cv-dettaglio">{m.descrizione}</div></td>
