@@ -1,0 +1,67 @@
+/* Modello dei dati. Il CV è conservato in forma strutturata, una voce per ogni competenza, lingua o esperienza. */
+
+/** Sezioni del CV: ognuna ha la propria data di aggiornamento. */
+export type Sezione = 'tecniche' | 'soft' | 'lingue' | 'certificazioni' | 'esperienze' | 'istruzione';
+/** Liste validate: le esperienze ne usano tre (ruolo, settore, cliente). */
+export type NomeLista = 'tecniche' | 'soft' | 'lingue' | 'certificazioni' | 'ruoli' | 'settori' | 'clienti' | 'istruzione';
+
+export interface VoceLista {
+  nome: string;
+  /** dominio della competenza, ente della certificazione, settore del cliente, livello del titolo di studio */
+  gruppi?: string[];
+  /** nomi precedenti o equivalenti, usati solo per riconoscere la voce nei CV caricati */
+  alias?: string[];
+}
+export type Liste = Record<NomeLista, VoceLista[]> & { livelliLingua: string[]; livelliIstruzione: string[] };
+
+/** Le date sono testi «AAAA-MM» oppure «AAAA»; vuote se non indicate. */
+export interface Competenza { id: string; voce: string; livello: string }
+export interface SoftSkill { id: string; voce: string }
+export interface Lingua { id: string; voce: string; livello: string }
+export interface Certificazione { id: string; voce: string; ente: string; conseguita: string; scadenza: string }
+export interface Esperienza { id: string; voce: string; azienda: string; settore: string; cliente: string; dal: string; al: string; descrizione: string }
+export interface Titolo { id: string; voce: string; livello: string; istituto: string; anno: string }
+
+export interface VociCv {
+  tecniche: Competenza[];
+  soft: SoftSkill[];
+  lingue: Lingua[];
+  certificazioni: Certificazione[];
+  esperienze: Esperienza[];
+  istruzione: Titolo[];
+}
+export type VoceDi<S extends Sezione> = VociCv[S][number];
+/** Una voce qualsiasi, vista come insieme di campi di testo: serve ai moduli generici. */
+export type Voce = { id: string; voce: string } & Record<string, string>;
+
+/** Ciò che serve per comporre un CV: vale per un profilo e per un CV convertito. */
+export interface DocumentoCv extends VociCv { nome: string; ruolo: string; email: string; sintesi: string }
+export interface Profilo extends DocumentoCv { aggiornato: Partial<Record<Sezione | 'dati', string>> }
+
+export interface Persona { email: string; nome: string; responsabile: string | null; unita: string; hr?: boolean }
+
+export type StatoRichiesta = 'attesa' | 'approvata' | 'respinta';
+export interface Richiesta {
+  id: string;
+  lista: NomeLista;
+  nome: string;
+  gruppo: string;
+  motivo: string;
+  da: string;
+  creata: string;
+  stato: StatoRichiesta;
+  /** nome con cui la voce è entrata nella lista, se HR lo ha corretto */
+  nomeFinale?: string;
+  nota?: string;
+  decisaIl?: string;
+}
+
+export interface DatiArchivio { persone: Persona[]; profili: Profilo[]; liste: Liste; richieste: Richiesta[] }
+
+export const SEZIONI: Sezione[] = ['tecniche', 'soft', 'lingue', 'certificazioni', 'esperienze', 'istruzione'];
+export const NOMI_LISTE: NomeLista[] = ['tecniche', 'soft', 'lingue', 'certificazioni', 'ruoli', 'settori', 'clienti', 'istruzione'];
+export const LIVELLI_COMPETENZA = ['Base', 'Intermedio', 'Avanzato', 'Esperto'];
+export const vociVuote = (): VociCv => ({ tecniche: [], soft: [], lingue: [], certificazioni: [], esperienze: [], istruzione: [] });
+
+let contatore = 0;
+export const nuovoId = () => `v${Date.now().toString(36)}${(contatore++).toString(36)}`;

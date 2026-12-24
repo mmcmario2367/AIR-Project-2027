@@ -1,0 +1,4 @@
+.prova-utente{padding:10px;border:1px solid var(--green);font-size:11.5px;line-height:1.4}
+.prova-utente label{display:block;margin-bottom:4px;font-weight:700}
+.prova-utente select{width:100%;min-height:32px;border:1px solid var(--green);border-radius:0;background:var(--bone);color:var(--green);font:400 12px var(--font)}
+.prova-utente p{margin:6px 0 0}

@@ -1,0 +1,11 @@
+# AIR Project 2027
+
+Soluzioni del programma AIR (AI Reform) di Spindox.
+
+| Cartella | Che cosa contiene |
+| --- | --- |
+| [`gestione-cv`](gestione-cv/README.md) | Gestione CV: profili su liste validate, lettura dei CV con Claude, conversione nel modello Standard Spindox |
+
+Per usarla: [istruzioni d'uso](gestione-cv/ISTRUZIONI.md).
+
+Nel repository non vanno mai chiavi API, CV reali né nomi di clienti.

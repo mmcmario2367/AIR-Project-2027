@@ -1,0 +1,66 @@
+# Gestione CV
+
+Per usare l'applicazione vedi le [istruzioni d'uso](ISTRUZIONI.md); questa pagina è per chi lavora sul codice.
+
+Prototipo dell'applicazione per i CV, da portare poi nello Spindox Hub. Usa persone inventate; le liste validate vengono dai file Excel.
+
+È scritto in React 18 e TypeScript e si compila con Vite. Non ha un database. Una volta compilato è un insieme di file statici; il piccolo server `server.py` serve solo per leggere i CV con Claude.
+
+## Lettura dei CV con Claude
+
+`server.py` (solo libreria standard di Python 3) serve la cartella `dist` e custodisce la chiave API, che non arriva mai al browser. In locale si apre `Avvia Gestione CV.command` e si inserisce la chiave in Impostazioni: resta in `dati/impostazioni.json`, esclusa dall'archivio. Nella Demo Area, pubblicata su Render da un altro repository (`Demo-area`), la chiave è `ANTHROPIC_API_KEY` di Render, comune a tutte le demo; `GCV_MODEL` cambia il modello, che altrimenti è `claude-sonnet-5-6`. Il limite complessivo è di 60 letture all'ora.
+
+A Claude arrivano il testo del CV, senza email, telefoni e codice fiscale riconosciuti, e i nomi delle liste validate, esclusi i clienti. Il server non conserva i CV. Nel portale la funzione `chiediAi` dell'oggetto `host` chiamerà un servizio analogo.
+
+Render non compila nulla: dopo una modifica al codice si esegue `npm ci && npm run build:server` e si salva nell'archivio anche `dist`.
+
+## Metterlo su un server senza Claude
+
+Copiare il contenuto della cartella `dist` in una cartella pubblicata da un qualsiasi server web (nginx, Apache, IIS). Non servono Node, variabili d'ambiente né regole di reindirizzamento, e funziona anche in una sottocartella. Aprire `index.html` con un doppio clic invece non basta: serve l'indirizzo del server.
+
+L'applicazione non ha un accesso con password: chi raggiunge l'indirizzo entra e può scegliere qualsiasi ruolo di prova. Va quindi pubblicata sulla rete interna o dietro un accesso, e **non va usata con CV reali**.
+
+Per ricompilare serve Node 18 o successivo: `npm ci`, poi `npm run build:server`. Il risultato va in `dist` e contiene sempre clienti inventati. `npm run preview` lo mostra in locale.
+
+## Sviluppo
+
+`npm ci`, poi `npm run dev`. I test si eseguono con `npm test`. `npm run anteprima` crea `anteprima/gestione-cv.html`, una pagina unica che si apre con un doppio clic.
+
+`dati/liste-prova.json` contiene le liste validate, con clienti inventati al posto di quelli reali. Con `node strumenti/prepara-liste.mjs <file Excel…>` si crea `dati/liste.json` dai file originali: contiene i nomi reali dei clienti e, se c'è, viene usato da tutti i comandi tranne `build:server`. Non va in un repository pubblico né fuori dall'azienda.
+
+## Dove sta che cosa
+
+La cartella `src/gestione-cv` è l'applicazione, l'unica da copiare nel portale. `src/guscio` è la cornice di prova, `src/prova` contiene persone inventate e soft skill provvisorie. Dentro l'applicazione, `gerarchia.ts` decide chi vede che cosa, `archivio.ts` legge e scrive i dati, `lettura` ricava le voci da un CV, `modelli` compone Word e PDF.
+
+## Collegamento al portale
+
+Rispetto alle linee guida cambiano due punti. Il menu dipende dal ruolo: al posto di `CV_ITEMS` si usa `useCvItems(email)`, chiamato prima di ogni uscita anticipata del componente. L'oggetto `host` riceve anche `leggiDati`, la funzione che legge persone, profili e liste: nel portale leggerà da SharePoint.
+
+## Che cosa manca prima dell'uso reale
+
+I dati stanno in memoria e si perdono ricaricando la pagina. Le regole di visibilità sono applicate solo nel browser: la protezione vera richiede i permessi sulle cartelle di SharePoint. Vanno aggiunti il salvataggio, l'avviso se un CV cambia da due finestre, la lettura dell'organigramma e il primo caricamento.
+
+Il pacchetto `xlsx` è alla versione usata dal portale, la 0.18.5, che ha vulnerabilità note nella lettura di file malevoli: qui lo usa solo HR per caricare le liste, ma conviene valutarne l'aggiornamento in entrambi i progetti.
+
+## CV di prova
+
+`CV fittizi` contiene cinque CV di persone inventate, con impaginazioni diverse: vecchio formato europeo in tabella, PDF a due colonne, inglese, tradizionale su due pagine e testo libero senza sezioni. I più difficili per la lettura a regole sono il 2 e il 5.
+
+## Modelli Word
+
+I segnaposto semplici sono `{{nome}}`, `{{ruolo}}`, `{{email}}`, `{{sintesi}}`, `{{data_estrazione}}`, `{{elenco_tecniche}}`, `{{elenco_soft}}`, `{{elenco_lingue}}`, `{{madrelingua}}`. Gli elenchi si aprono e si chiudono, per esempio `{{#esperienze}} … {{/esperienze}}`:
+
+| Elenco | Campi |
+| --- | --- |
+| `esperienze` | `periodo`, `ruolo`, `azienda`, `cliente`, `settore`, `contesto`, `descrizione` |
+| `istruzione` | `anno`, `titolo`, `livello`, `istituto`, `contesto` |
+| `lingue` | `lingua`, `livello` |
+| `altre_lingue` | come `lingue`, senza la madrelingua e con il livello QCER per esteso |
+| `certificazioni` | `certificazione`, `ente`, `conseguita`, `scadenza`, `contesto` |
+| `tecniche` | `competenza`, `livello` |
+| `domini` | `dominio`, `elenco` |
+| `soft` | `competenza` |
+
+In `esperienze`, `istruzione` e `certificazioni` il campo `contesto_esteso` riporta gli stessi dati di `contesto`, separati da virgole. Il modello proposto a chi non sceglie è Standard Spindox.
+
+`{{#ha_esperienze}} … {{/ha_esperienze}}`, e lo stesso per le altre sezioni, mostra una parte solo se contiene dati.

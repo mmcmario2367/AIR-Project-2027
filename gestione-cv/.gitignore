@@ -1,0 +1,8 @@
+# la cartella principale esclude «dati/»: qui serve al codice
+!dati/
+node_modules
+anteprima
+# contiene nomi di clienti
+dati/liste.json
+dati/impostazioni.json
+.env.local
