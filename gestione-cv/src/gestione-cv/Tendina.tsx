@@ -1,5 +1,5 @@
 /* Menu a tendina per le liste lunghe. Chiuso è uguale agli altri menu; aperto ha in cima una ricerca, perché alcune liste superano le mille voci. */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { chiave, pulisci } from './testo';
 
 export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, onScegli, onProponi, onScritto, ...aria }: {
@@ -55,6 +55,8 @@ export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, on
   }, [aperta]);
   useEffect(() => { if (aperta) document.getElementById(`${idLista}-${attiva}`)?.scrollIntoView?.({ block: 'nearest' }); }, [aperta, attiva, idLista]);
 
+  /** Premendo su una voce il fuoco passerebbe alla finestra e il pannello si chiuderebbe prima di registrare la scelta. */
+  const tieniFuoco = (e: MouseEvent) => { if (e.target !== campo.current) e.preventDefault(); };
   const tasti = (e: KeyboardEvent) => {
     const passo = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key];
     if (passo) setAttiva(a => Math.min(opzioni.length - 1, Math.max(0, a + passo)));
@@ -75,7 +77,7 @@ export function Tendina({ id, valore, voci, vuoto = 'Scegli…', facoltativo, on
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
       </button>
       {aperta && (
-        <div ref={pannello} className="cv-tendina-pannello" {...{ popover: 'manual' }} onKeyDown={tasti} onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== bottone.current) setAperta(false); }}>
+        <div ref={pannello} className="cv-tendina-pannello" {...{ popover: 'manual' }} onKeyDown={tasti} onMouseDown={tieniFuoco} onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== bottone.current) setAperta(false); }}>
           <input ref={campo} className="cv-tendina-cerca" type="text" role="combobox" aria-label="Cerca nell’elenco" aria-expanded aria-controls={idLista} aria-activedescendant={opzioni.length ? `${idLista}-${attiva}` : undefined}
             placeholder="Cerca nell’elenco…" autoComplete="off" value={cerca} onChange={e => { setCerca(e.target.value); setAttiva(0); }} />
           <ul id={idLista} role="listbox" className="cv-tendina-lista">
