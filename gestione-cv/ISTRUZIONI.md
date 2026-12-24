@@ -4,7 +4,7 @@ Gestione CV legge un curriculum in Word, PDF o testo, ne ricava le voci e lo ris
 
 ## Accesso
 
-- **Online:** https://spindox-demo-area.onrender.com/gestione-cv/, con le credenziali della Demo Area ricevute da Mario Calcagnini.
+- **Online:** https://gestione-cv.onrender.com, con le credenziali ricevute da Mario Calcagnini. Dopo 15 minuti senza visite il servizio si ferma: alla prima apertura può servire circa un minuto.
 - **Sul proprio computer:** vedi «Avvio sul proprio computer».
 
 ## Prova guidata
