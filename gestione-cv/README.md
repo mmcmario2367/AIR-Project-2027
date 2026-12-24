@@ -8,7 +8,16 @@ Prototipo dell'applicazione per i CV, da portare poi nello Spindox Hub. Usa pers
 
 ## Lettura dei CV con Claude
 
-`server.py` (solo libreria standard di Python 3) serve la cartella `dist` e custodisce la chiave API, che non arriva mai al browser. In locale si apre `Avvia Gestione CV.command` e si inserisce la chiave in Impostazioni: resta in `dati/impostazioni.json`, esclusa dall'archivio. Nella Demo Area, pubblicata su Render da un altro repository (`Demo-area`), la chiave è `ANTHROPIC_API_KEY` di Render, comune a tutte le demo; `GCV_MODEL` cambia il modello, che altrimenti è `claude-sonnet-5-6`. Il limite complessivo è di 60 letture all'ora.
+`server.py` (solo libreria standard di Python 3) serve la cartella `dist` e custodisce la chiave API, che non arriva mai al browser. In locale si apre `Avvia Gestione CV.command` e si inserisce la chiave in Impostazioni: resta in `dati/impostazioni.json`, esclusa dall'archivio. Il limite complessivo è di 60 letture all'ora.
+
+Online l'app è il servizio `gestione-cv` su Render, collegato al ramo `main` di questo repository: ogni modifica salvata lì viene pubblicata. Cartella principale `gestione-cv`, comando di build `python --version`, comando di avvio `python server.py`, controllo di salute `/healthz`. Le variabili si impostano nella pagina Environment del servizio:
+
+| Variabile | A che cosa serve |
+| --- | --- |
+| `GCV_CLOUD` | `1`, attiva l'accesso con password |
+| `UTENTI` | chi può entrare: `email\|password\|Nome Cognome`, una persona per riga |
+| `ANTHROPIC_API_KEY` | chiave API di Claude; se manca, la lettura usa solo le regole |
+| `GCV_MODEL` | facoltativa, modello diverso da `claude-sonnet-5-6` |
 
 A Claude arrivano il testo del CV, senza email, telefoni e codice fiscale riconosciuti, e i nomi delle liste validate, esclusi i clienti. Il server non conserva i CV. Nel portale la funzione `chiediAi` dell'oggetto `host` chiamerà un servizio analogo.
 

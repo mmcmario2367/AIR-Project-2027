@@ -1,4 +1,4 @@
-/* Impostazioni del collegamento a Claude: la chiave si inserisce solo in locale, nella Demo Area è impostata su Render. */
+/* Impostazioni del collegamento a Claude: la chiave si inserisce solo in locale, online è impostata su Render. */
 import { useState } from 'react';
 import { Errore, Riga, Testata, messaggio } from '../gestione-cv/ui';
 import { salvaImpostazioni, verificaAi, type StatoAi } from './ai';

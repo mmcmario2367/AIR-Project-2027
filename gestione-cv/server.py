@@ -2,12 +2,12 @@
 """Server del prototipo Gestione CV.
 
 Serve l'applicazione compilata (cartella dist) e fa da tramite verso le API di Claude per la lettura dei CV.
-In cloud (dietro il gateway Demo-area) la chiave arriva da ANTHROPIC_API_KEY impostata su Render;
+Su Render (GCV_CLOUD=1) la chiave arriva da ANTHROPIC_API_KEY e si entra con gli utenti indicati in UTENTI;
 in locale si inserisce in Impostazioni e resta su questo computer (dati/impostazioni.json).
 La pagina non vede mai la chiave e può chiedere solo la lettura di un CV. Il contenuto dei CV non viene conservato né scritto nei registri.
 Solo libreria standard di Python 3.
 """
-import argparse, json, os, posixpath, ssl, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, hashlib, hmac, html, json, os, posixpath, ssl, subprocess, threading, time, urllib.error, urllib.parse, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +15,6 @@ DIST = os.path.join(BASE, "dist")
 DATI = os.path.join(BASE, "dati")
 SETF = os.path.join(DATI, "impostazioni.json")
 CLOUD = os.environ.get("GCV_CLOUD") == "1"
-GATEWAY = os.environ.get("DEMO_GATEWAY") == "1"
 API = os.environ.get("GCV_API_URL", "https://api.anthropic.com/v1/messages")
 MODELLI = ["claude-sonnet-5-6", "claude-opus-5-6"]
 MAX_ORA = 60  # letture all'ora, sommando tutti gli utenti
@@ -52,6 +51,57 @@ def salva(s):
 def pubbliche(s):
     k = s["chiave"]
     return {"ai": bool(k), "cloud": CLOUD, "finale": k[-4:] if k else "", "modello": s["modello"], "modelli": MODELLI}
+
+
+# ---------------- accesso su Render ----------------
+COOKIE, DURATA = "gestione_cv", 12 * 3600
+FALLITI = []  # (momento, indirizzo) degli accessi non riusciti negli ultimi 10 minuti
+
+
+def utenti():
+    """UTENTI = "email|password|Nome Cognome", una persona per riga oppure separate da punto e virgola."""
+    out = {}
+    for riga in os.environ.get("UTENTI", "").replace("\r", "").replace("\n", ";").split(";"):
+        p = [x.strip() for x in riga.split("|")]
+        if len(p) >= 2 and p[0] and p[1]:
+            out[p[0].lower()] = p[1]
+    return out
+
+
+# Cambiando utenti, password o chiave API le sessioni aperte decadono. Senza chiave API il segreto cambia a ogni riavvio.
+SEGRETO = hashlib.sha256(("%s|%s" % (os.environ.get("UTENTI", ""), os.environ.get("ANTHROPIC_API_KEY") or os.urandom(32).hex())).encode()).digest()
+
+
+def firma(testo):
+    return hmac.new(SEGRETO, testo.encode(), hashlib.sha256).hexdigest()
+
+
+def crea_sessione(email):
+    testo = "%s|%d" % (email, time.time() + DURATA)
+    return base64.urlsafe_b64encode(("%s|%s" % (testo, firma(testo))).encode()).decode()
+
+
+def sessione_valida(gettone):
+    try:
+        email, scade, f = base64.urlsafe_b64decode(gettone.encode()).decode().split("|")
+        return hmac.compare_digest(f, firma("%s|%s" % (email, scade))) and int(scade) > time.time() and email in utenti()
+    except (ValueError, TypeError):
+        return False
+
+
+def pagina_accesso(errore=""):
+    if utenti():
+        corpo = """<form method="post" action="/login"><label>Email<input name="email" type="email" autocomplete="username" required autofocus></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<div role="alert">%s</div><button>Accedi</button></form>""" % html.escape(errore)
+    else:
+        corpo = "<p>L'accesso non è ancora configurato: su Render va aggiunta la variabile UTENTI.</p>"
+    return ("""<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestione CV, accesso</title><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#E6E5E4;color:#003324;font:400 15px/1.5 "Red Hat Display",Calibri,Arial,sans-serif}
+main{box-sizing:border-box;width:min(400px,92vw);padding:32px;background:#fff}h1{margin:0 0 4px;font:400 30px/1.2 "Libre Caslon Text",Georgia,serif}p{margin:0 0 18px}
+label{display:block;margin-bottom:14px;font-weight:700;font-size:13px}input{box-sizing:border-box;display:block;width:100%;margin-top:5px;padding:11px;border:1.5px solid #003324;font-size:16px}
+[role=alert]{min-height:22px;color:#a3121f;font-size:14px}button{width:100%;padding:14px;border:0;border-radius:99px;background:#003324;color:#fff;font-size:15px;font-weight:700;cursor:pointer}</style></head>
+<body><main><h1>Gestione CV</h1><p>Prototipo Spindox con persone inventate</p>""" + corpo + "</main></body></html>").encode()
 
 
 # ---------------- richiesta a Claude ----------------
@@ -168,26 +218,52 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def manda(self, stato, corpo, tipo="application/json", cache="no-store"):
+    def manda(self, stato, corpo, tipo="application/json", cache="no-store", altre=()):
         b = corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode()
         self.send_response(stato)
-        for k, v in (("Content-Type", tipo), ("Content-Length", str(len(b))), ("Cache-Control", cache), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY")):
+        for k, v in (("Content-Type", tipo), ("Content-Length", str(len(b))), ("Cache-Control", cache), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), *altre):
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(b)
 
     def ammesso(self):
-        if GATEWAY:  # utente già riconosciuto dal gateway Demo-area, che gira sullo stesso computer
-            return self.client_address[0] == "127.0.0.1" and bool(self.headers.get("X-Demo-User"))
+        if CLOUD:
+            coppie = (c.strip().partition("=") for c in (self.headers.get("Cookie") or "").split(";"))
+            return any(k == COOKIE and sessione_valida(v) for k, _, v in coppie)
         return self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
+
+    def vai(self, cookie):
+        self.manda(303, b"", "text/plain", altre=[("Location", "/"), ("Set-Cookie", "%s; Path=/; HttpOnly; Secure; SameSite=Lax" % cookie)])
+
+    def accedi(self):
+        ip, ora = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip(), time.time()
+        with LOCK:
+            FALLITI[:] = [f for f in FALLITI if ora - f[0] < 600]
+            troppi = sum(f[1] == ip for f in FALLITI) >= 8 or len(FALLITI) >= 50
+        if troppi:
+            return self.manda(429, pagina_accesso("Troppi tentativi: riprova tra qualche minuto."), TIPI[".html"])
+        n = int(self.headers.get("Content-Length") or 0)
+        campi = urllib.parse.parse_qs(self.rfile.read(min(max(n, 0), 4096)).decode("utf-8", "replace"))
+        email, scritta = campi.get("email", [""])[0].strip().lower(), campi.get("password", [""])[0]
+        giusta = utenti().get(email)
+        if giusta and hmac.compare_digest(giusta.encode(), scritta.encode()):
+            return self.vai("%s=%s; Max-Age=%d" % (COOKIE, crea_sessione(email), DURATA))
+        with LOCK:
+            FALLITI.append((ora, ip))
+        time.sleep(1)
+        return self.manda(401, pagina_accesso("Email o password non corretta."), TIPI[".html"])
 
     def do_GET(self):
         p = urllib.parse.unquote(self.path.split("?")[0])
         if p == "/healthz":
             return self.manda(200, {"ok": True})
+        if CLOUD and p == "/logout":
+            return self.vai("%s=; Max-Age=0" % COOKIE)
         if not self.ammesso():
-            return self.manda(403, {"errore": "Accesso non consentito."})
+            if CLOUD and not p.startswith("/api/"):
+                return self.manda(200, pagina_accesso(), TIPI[".html"])
+            return self.manda(401 if CLOUD else 403, {"errore": "Accesso non consentito."})
         if p == "/api/stato":
             return self.manda(200, pubbliche(carica()))
         file = os.path.realpath(os.path.join(DIST, posixpath.normpath(p).lstrip("/") if p != "/" else "index.html"))
@@ -201,6 +277,10 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = self.path.split("?")[0]
+        if CLOUD and p == "/login":
+            return self.accedi()
+        if CLOUD and not self.ammesso():
+            return self.manda(401, {"errore": "Accesso non consentito."})
         # L'intestazione X-GCV non può partire da un altro sito.
         if not self.ammesso() or self.headers.get("X-GCV") != "1":
             return self.manda(403, {"errore": "Richiesta non consentita."})
@@ -216,7 +296,7 @@ class H(BaseHTTPRequestHandler):
             s = carica()
             if p == "/api/impostazioni":
                 if CLOUD:
-                    raise Errore(403, "Nella demo area la chiave si imposta su Render.")
+                    raise Errore(403, "Online la chiave si imposta su Render.")
                 k = "".join(str(dati.get("chiave") or "").split())
                 if k and not k.startswith("sk-ant-"):
                     raise Errore(400, "La chiave API di Claude deve iniziare con sk-ant-.")
@@ -250,10 +330,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8787)))
     a = ap.parse_args()
-    if CLOUD and not GATEWAY:
-        sys.exit("In cloud il prototipo gira dietro il gateway Demo-area (DEMO_GATEWAY=1)")
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), H)
-    print("Gestione CV su http://127.0.0.1:%d  (chiudi questa finestra per fermarla)" % a.port, flush=True)
+    srv = ThreadingHTTPServer(("0.0.0.0" if CLOUD else "127.0.0.1", a.port), H)
+    if CLOUD:
+        print("Gestione CV sulla porta %d: %d utenti abilitati, chiave API %s" % (a.port, len(utenti()), "presente" if carica()["chiave"] else "mancante"), flush=True)
+    else:
+        print("Gestione CV su http://127.0.0.1:%d  (chiudi questa finestra per fermarla)" % a.port, flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -42,7 +42,7 @@ function Guscio() {
             <label htmlFor="prova-utente">Prova come</label>
             <select id="prova-utente" value={nome} onChange={e => { setNome(e.target.value); setView('profilo'); }}>{PROVE.map(([n, r]) => <option key={n} value={n}>{n} ({r})</option>)}</select>
             <p>Prototipo con persone inventate. Le modifiche si perdono ricaricando la pagina.</p>
-            {ai?.cloud && <p><a href="/">Torna alle demo</a></p>}
+            {ai?.cloud && <p><a href="logout">Esci</a></p>}
           </div>} />
         {impostazioni && ai ? <Impostazioni stato={ai} onStato={setAi} /> : <CvPage view={view} onView={setView} host={host} />}
       </div>
