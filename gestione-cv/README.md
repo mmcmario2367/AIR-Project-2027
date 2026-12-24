@@ -55,6 +55,10 @@ Il pacchetto `xlsx` è alla versione usata dal portale, la 0.18.5, che ha vulner
 
 `CV fittizi` contiene cinque CV di persone inventate, con impaginazioni diverse: vecchio formato europeo in tabella, PDF a due colonne, inglese, tradizionale su due pagine e testo libero senza sezioni. I più difficili per la lettura a regole sono il 2 e il 5.
 
+## CV anonimi
+
+`modelli/anonimo.ts` prepara il CV con nome e iniziale del cognome prima di passarlo ai modelli, quindi vale per anteprima, Word, PDF, modelli caricati e raccolte .zip. Toglie email, telefoni, link e cognome dai testi; in aziende, clienti e istituti toglie solo il nome completo e segnala il cognome se resta. È una pseudonimizzazione: il percorso professionale può ancora far riconoscere la persona.
+
 ## Modelli Word
 
 I segnaposto semplici sono `{{nome}}`, `{{ruolo}}`, `{{email}}`, `{{sintesi}}`, `{{data_estrazione}}`, `{{elenco_tecniche}}`, `{{elenco_soft}}`, `{{elenco_lingue}}`, `{{madrelingua}}`. Gli elenchi si aprono e si chiudono, per esempio `{{#esperienze}} … {{/esperienze}}`:

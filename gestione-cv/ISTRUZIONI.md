@@ -15,6 +15,8 @@ Gestione CV legge un curriculum in Word, PDF o testo, ne ricava le voci e lo ris
 4. Controlla le voci trovate. Con Correggi le modifichi, con la spunta scegli quali tenere. In fondo ci sono le righe del CV non utilizzate.
 5. Premi Scegli il modello, lascia Standard Spindox e scarica il file Word o PDF.
 
+Per un CV anonimo, prima di scaricare attiva «Anonimizza il CV»: restano il nome e l'iniziale del cognome, per esempio «Martina C.». Aziende, date e titoli non cambiano, quindi chi conosce la persona potrebbe riconoscerla.
+
 Per il confronto, ripeti con lo stesso CV togliendo la spunta a «Leggi il CV con Claude».
 
 ## I CV fittizi

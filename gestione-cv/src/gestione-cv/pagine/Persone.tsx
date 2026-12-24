@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { leggiProfilo, profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
 import { trovaPersona, visibiliA } from '../gerarchia';
+import { anonimizza } from '../modelli/anonimo';
 import { creaRaccolta, scarica, type Formato } from '../modelli/modelli';
 import { chiave, conta, giorno, perNome } from '../testo';
 import { SEZIONI, type Profilo, type Voce } from '../tipi';
@@ -16,7 +17,7 @@ const ultimo = (p: Profilo) => Object.values(p.aggiornato).sort().pop();
 export function PersonePage({ chi, hr, filtro, onFiltro, aperto, onApri }: { chi: string; hr: boolean; filtro: FiltroPersone | null; onFiltro: (f: FiltroPersone | null) => void; aperto: string | null; onApri: (email: string | null) => void }) {
   const stato = useArchivio(), { persone, liste } = stato, modelli = useModelli(), avvisa = useAvviso();
   const [cerca, setCerca] = useState(''), [resp, setResp] = useState(''), [scelti, setScelti] = useState<Set<string>>(new Set());
-  const [modello, setModello] = useState(''), [formato, setFormato] = useState<Formato>('docx'), [occupato, setOccupato] = useState(false), [errore, setErrore] = useState('');
+  const [modello, setModello] = useState(''), [formato, setFormato] = useState<Formato>('docx'), [anonimo, setAnonimo] = useState(false), [occupato, setOccupato] = useState(false), [errore, setErrore] = useState('');
   const profili = useMemo(() => profiliVisibili(chi).filter(p => p.email !== chi || filtro?.email.includes(chi)).sort(perNome), [stato, chi, filtro]);
   const testi = useMemo(() => new Map(profili.map(p => [p.email, testoDi(p)])), [profili]);
   const responsabili = persone.filter(r => (r.email === chi || profili.some(p => p.email === r.email)) && persone.some(p => p.responsabile === r.email));
@@ -41,7 +42,7 @@ export function PersonePage({ chi, hr, filtro, onFiltro, aperto, onApri }: { chi
     if (!pieni.length) return setErrore('Le persone selezionate non hanno ancora compilato il CV.');
     setOccupato(true);
     try {
-      scarica(await creaRaccolta(m, m.base ? formato : 'docx', pieni, liste), `CV_${new Date().toISOString().slice(0, 10)}.zip`);
+      scarica(await creaRaccolta(m, m.base ? formato : 'docx', anonimo ? pieni.map(p => anonimizza(p)) : pieni, liste), `CV_${new Date().toISOString().slice(0, 10)}.zip`);
       avvisa(`${conta(pieni.length, 'CV raccolto', 'CV raccolti')} in un file .zip${vuoti ? `; ${vuoti} ${vuoti === 1 ? 'escluso perché vuoto' : 'esclusi perché vuoti'}` : ''}.`);
     } catch (e) { setErrore(messaggio(e)); }
     setOccupato(false);
@@ -58,6 +59,7 @@ export function PersonePage({ chi, hr, filtro, onFiltro, aperto, onApri }: { chi
       <strong>{conta(attivi.length, 'persona selezionata', 'persone selezionate')}</strong>
       <select className="hub-filter" aria-label="Modello" value={m?.id} onChange={e => setModello(e.target.value)}>{modelli.map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}</select>
       <select className="hub-filter" aria-label="Formato" value={m?.base ? formato : 'docx'} disabled={!m?.base} onChange={e => setFormato(e.target.value as Formato)}><option value="docx">Word</option><option value="pdf">PDF</option></select>
+      <label className="cv-spunta" title="Nome e iniziale del cognome, senza email"><input type="checkbox" checked={anonimo} onChange={e => setAnonimo(e.target.checked)} /> Anonimizza</label>
       <button type="button" className="hub-btn primary" disabled={occupato || !m} onClick={estrai}>{occupato ? 'Preparo i file…' : 'Estrai i CV'}</button>
     </div>}
     {errore && <Errore>{errore}</Errore>}
