@@ -43,7 +43,7 @@ Persone, aziende e dati sono inventati. La lettura con le sole regole è stata p
 
 Serve Python 3, senza altre installazioni.
 
-1. Dalla pagina del repository: Code > Download ZIP, poi estrai il file.
+1. Estrai lo zip ricevuto, oppure scaricalo dal repository con Code > Download ZIP.
 2. Su Mac apri `gestione-cv/Avvia Gestione CV.command`. Se macOS lo blocca: Impostazioni di Sistema > Privacy e sicurezza > Apri comunque. Su Windows apri il terminale nella cartella `gestione-cv`, esegui `py server.py` e vai su http://127.0.0.1:8787 (avvio non ancora provato su Windows).
 3. Per la lettura con Claude inserisci una chiave API in Impostazioni > Collegamento a Claude. Resta sul computer. Senza chiave si usano le sole regole.
 
