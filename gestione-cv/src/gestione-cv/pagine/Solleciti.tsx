@@ -7,7 +7,7 @@ import { scarica } from '../modelli/modelli';
 import { SOGLIE, bozzaSollecito, collegamentoPosta, daSollecitare, fermoDa, fileEml, ultimoAggiornamento } from '../solleciti';
 import { chiave, conta, giorno, numero } from '../testo';
 import { SEZIONI, type Profilo } from '../tipi';
-import { Finestra, Riga, Testata, Vuoto, useAvviso } from '../ui';
+import { BarraFissa, Finestra, Riga, RiquadroTabella, Testata, Vuoto, useAvviso } from '../ui';
 import type { CvView } from '../viste';
 
 export const SchedeCruscotto = ({ vista, onView }: { vista: CvView; onView: (v: CvView) => void }) => (
@@ -37,19 +37,19 @@ export function SollecitiPage({ chi, onView }: { chi: string; onView: (v: CvView
       <SceltaArea className="hub-filter" aria-label="Area organizzativa" persone={persone} valore={area} onScegli={setArea} vuoto="Tutte le aree" />
       <input className="hub-search" type="search" aria-label="Cerca" placeholder="Cerca per nome o ruolo…" value={cerca} onChange={e => setCerca(e.target.value)} />
     </div>
-    {raccolti.length > 0 && <div className="cv-barra" role="group" aria-label="Sollecito">
+    {raccolti.length > 0 && <BarraFissa nome="Sollecito">
       <strong>{conta(raccolti.length, 'persona raccolta', 'persone raccolte')} per il sollecito</strong>
       <button type="button" className="cv-testo-link" onClick={() => setScelti(new Set())}>Svuota la raccolta</button>
       <button type="button" className="hub-btn primary" onClick={() => setSollecito(true)}>Prepara il sollecito</button>
-    </div>}
-    <div className="hub-table-card">{righe.length ? <table className="hub-table">
+    </BarraFissa>}
+    <RiquadroTabella>{righe.length ? <table className="hub-table">
       <thead><tr><th className="cv-usa"><input type="checkbox" aria-label={`Seleziona tutte le ${righe.length} persone in elenco`} checked={tutte} onChange={() => segna(righe.map(p => p.email), !tutte)} /></th><th>Persona</th><th>Ruolo</th><th>Responsabile</th><th>Sezioni</th><th>Ultimo aggiornamento</th><th>Fermo da</th></tr></thead>
       <tbody>{righe.slice(0, mostrate).map(p => {
         const g = fermoDa(p);
         return <tr key={p.email}><td className="cv-usa"><input type="checkbox" aria-label={`Seleziona ${p.nome}`} checked={scelti.has(p.email)} onChange={e => segna([p.email], e.target.checked)} /></td>
           <td className="client">{p.nome}</td><td>{p.ruolo || 'Non indicato'}</td><td>{trovaPersona(persone, trovaPersona(persone, p.email)?.responsabile ?? '')?.nome ?? 'Nessuno'}</td>
           <td className="cv-num">{sezioniComplete(p)} di {SEZIONI.length}</td><td className="date">{giorno(ultimoAggiornamento(p))}</td><td className="cv-num">{g === null ? 'Mai compilato' : conta(g, 'giorno', 'giorni')}</td></tr>;
-      })}</tbody></table> : <Vuoto>{elenco.length ? 'Nessuna persona corrisponde a questi filtri.' : 'Tutti i CV sono aggiornati: non c’è nessuno da sollecitare.'}</Vuoto>}</div>
+      })}</tbody></table> : <Vuoto>{elenco.length ? 'Nessuna persona corrisponde a questi filtri.' : 'Tutti i CV sono aggiornati: non c’è nessuno da sollecitare.'}</Vuoto>}</RiquadroTabella>
     {righe.length > mostrate && <button type="button" className="hub-link" onClick={() => setMostrate(mostrate + PAGINA)}>Mostra altre {Math.min(PAGINA, righe.length - mostrate)} persone su {numero(righe.length)}</button>}
     {sollecito && <FinestraSollecito chi={chi} soglia={soglia} profili={raccolti} onChiudi={() => setSollecito(false)} />}
   </>;

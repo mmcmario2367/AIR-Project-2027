@@ -8,7 +8,7 @@ import { perData } from '../modelli/contenuto';
 import { conta, giorno } from '../testo';
 import { SEZIONI, type Richiesta, type Sezione, type Voce, type VoceDi } from '../tipi';
 import { Tendina } from '../Tendina';
-import { Finestra, Riga, Testata, Vuoto, useAvviso } from '../ui';
+import { Finestra, Riga, RiquadroTabella, Testata, Vuoto, useAvviso } from '../ui';
 import type { CvView } from '../viste';
 
 const VISTA: Record<Sezione, CvView> = { tecniche: 'competenze', soft: 'competenze', lingue: 'lingue', certificazioni: 'certificazioni', esperienze: 'esperienze', istruzione: 'istruzione' };
@@ -30,7 +30,7 @@ export function ProfiloPage({ chi, onView }: { chi: string; onView: (v: CvView) 
     </section>
     <section>
       <div className="cv-avanzamento"><progress max={SEZIONI.length} value={complete} aria-label="Sezioni completate" /><span className="hub-hint">{complete} di {SEZIONI.length} sezioni completate</span></div>
-      <div className="hub-table-card">
+      <RiquadroTabella>
         <table className="hub-table">
           <thead><tr><th>Sezione</th><th>Voci</th><th>Ultimo aggiornamento</th><th><span className="hub-sr">Azioni</span></th></tr></thead>
           <tbody>{SEZIONI.map(s => (
@@ -38,7 +38,7 @@ export function ProfiloPage({ chi, onView }: { chi: string; onView: (v: CvView) 
               <td className="act"><button type="button" className="hub-row-btn" onClick={() => onView(VISTA[s])}>{p[s].length ? 'Aggiorna' : 'Compila'}<span className="hub-sr"> {SEZIONE[s].titolo}</span></button></td></tr>
           ))}</tbody>
         </table>
-      </div>
+      </RiquadroTabella>
     </section>
     <MieRichieste richieste={richiesteVisibili(chi).filter(r => r.da === chi)} />
     {form && <FormDati ruolo={p.ruolo} sintesi={p.sintesi} onChiudi={() => setForm(false)} onSalva={d => { modificaProfilo(chi, chi, ['dati'], () => d); setForm(false); avvisa('Profilo salvato.'); }} />}
@@ -68,13 +68,13 @@ function MieRichieste({ richieste }: { richieste: Richiesta[] }) {
   return (
     <section>
       <h2 className="cv-titolo">Voci che ho proposto</h2>
-      <div className="hub-table-card"><table className="hub-table">
+      <RiquadroTabella><table className="hub-table">
         <thead><tr><th>Voce</th><th>Lista</th><th>Stato</th><th>Inviata</th></tr></thead>
         <tbody>{richieste.map(r => (
           <tr key={r.id}><td className="client">{r.nome}</td><td>{ETICHETTA_LISTA[r.lista]}</td>
             <td>{STATO[r.stato]}{r.stato === 'approvata' && `: ora puoi selezionare «${r.nomeFinale}».`}{r.stato === 'respinta' && `: ${r.nota}`}</td><td className="date">{giorno(r.creata)}</td></tr>
         ))}</tbody>
-      </table></div>
+      </table></RiquadroTabella>
     </section>
   );
 }
@@ -94,12 +94,12 @@ export function SezioniPage({ chi, sezioni, titolo, prima = 'Le mie' }: { chi: s
         <section key={s}>
           <div className="cv-card-capo"><h2 className="cv-titolo">{SEZIONE[s].titolo}</h2><span className="hub-hint">{conta(voci.length, 'voce', 'voci')} · aggiornamento: {giorno(p.aggiornato[s])}</span>
             {sezioni.length > 1 && <button type="button" className="hub-row-btn" onClick={() => aggiungi(s)}>Aggiungi {SEZIONE[s].una}</button>}</div>
-          <div className="hub-table-card">
+          <RiquadroTabella>
             {voci.length ? <table className="hub-table"><thead className="hub-sr"><tr><th>Voce</th><th>Azioni</th></tr></thead><tbody>{voci.map(v => (
               <tr key={v.id}><td><div className="cv-voce">{v.voce}</div><div className="cv-dettaglio">{dettaglio(s, v)}</div>{v.descrizione && <p className="cv-testo">{v.descrizione}</p>}</td>
                 <td className="act"><button type="button" className="hub-row-btn ghost" onClick={() => setDaTogliere({ sezione: s, voce: v })}>Togli<span className="hub-sr"> {v.voce}</span></button><button type="button" className="hub-row-btn" onClick={() => setAperta({ sezione: s, voce: v, nuova: false })}>Aggiorna<span className="hub-sr"> {v.voce}</span></button></td></tr>
             ))}</tbody></table> : <Vuoto>Non hai ancora inserito nulla. Aggiungi la prima voce, oppure usa «Aggiorna da un CV» per ricavarle da un documento che hai già.</Vuoto>}
-          </div>
+          </RiquadroTabella>
           <p className="hub-hint cv-sotto">Non trovi un valore nell’elenco? <button type="button" className="cv-testo-link" onClick={() => setProposta(s)}>Proponilo a HR</button></p>
         </section>
       );

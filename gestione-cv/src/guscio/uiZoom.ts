@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 export const ZOOM_KEY = 'composer-ui-zoom-v4';
 export const ZOOM_DEFAULT = 80;
 export const ZOOM_MIN = 60;
-export const ZOOM_MAX = 150;
+export const ZOOM_MAX = 200;
 export const ZOOM_STEP = 5;
 
 const clamp = (n: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(n / ZOOM_STEP) * ZOOM_STEP));

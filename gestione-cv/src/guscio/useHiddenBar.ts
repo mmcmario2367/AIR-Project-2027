@@ -11,6 +11,14 @@ export function useHiddenBar<R extends HTMLElement, B extends HTMLElement>(focus
   useEffect(() => { if (open) openedAt.current = Date.now(); }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Aperta con il mouse, il fuoco è altrove: Esc la chiude comunque (WCAG 1.4.13).
+  useEffect(() => {
+    if (open !== 'mouse') return;
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { clearTimeout(timer.current); timer.current = 0; setOpen(false); } };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [open]);
+
   const keep = () => { clearTimeout(timer.current); timer.current = 0; };
   const hide = () => { keep(); setOpen(false); };
   // Se si sta scrivendo in un campo della barra, resta aperta finché non si esce dal campo.

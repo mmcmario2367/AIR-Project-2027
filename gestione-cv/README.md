@@ -51,6 +51,14 @@ La barra in alto contiene solo funzioni di questa applicazione, nel componente `
 
 `solleciti.ts` trova i CV fermi o mai compilati e compone la bozza come file `.eml` con i destinatari in copia nascosta. Il mittente è l'utente corrente. Nulla viene inviato dall'applicazione.
 
+## Accessibilità
+
+Verifica del 28 dicembre 2026 sui criteri WCAG 2.2 A e AA, con axe-core su tutte le pagine del ruolo HR, in Chromium: nessuna violazione automatica a 1280 px, con zoom del browser al 200% e al 400%, e con zoom della pagina al 200%. Provati anche fuoco da tastiera, spaziatura del testo e chiusura della barra con Esc. Mancano la prova con un lettore di schermo e quella su Safari e Firefox: il risultato non equivale a una dichiarazione di conformità.
+
+Alcune correzioni riguardano la cornice e vanno riportate nel portale: `guscio.css` (menu raccolto sotto 860 px, fuoco della linguetta), `AppSidebar.tsx`, `useHiddenBar.ts` (Esc), `uiZoom.ts` (massimo 200%) e `PortalFrame.tsx` (nome della linguetta).
+
+Intestazioni delle tabelle e barra della selezione restano fisse durante lo scorrimento: `RiquadroTabella` e `BarraFissa` in `ui.tsx`.
+
 ## Che cosa manca prima dell'uso reale
 
 I dati stanno in memoria e si perdono ricaricando la pagina. Le regole di visibilità sono applicate solo nel browser: la protezione vera richiede i permessi sulle cartelle di SharePoint. Vanno aggiunti il salvataggio, l'avviso se un CV cambia da due finestre, la lettura dell'organigramma e il primo caricamento.

@@ -7,7 +7,7 @@ import { trovaPersona } from '../gerarchia';
 import { MODELLI_BASE, scarica, tuttiIModelli, type Modello } from '../modelli/modelli';
 import { chiave, conta, giorno, numero, simili } from '../testo';
 import { NOMI_LISTE, nuovoId, type Liste, type NomeLista, type Richiesta } from '../tipi';
-import { Errore, Finestra, Riga, Testata, Vuoto, ZonaFile, messaggio, useAvviso } from '../ui';
+import { Errore, Finestra, Riga, RiquadroTabella, Testata, Vuoto, ZonaFile, messaggio, useAvviso } from '../ui';
 import { CaricaModello, type ModelloPronto } from './CaricaModello';
 import { Anteprima } from './Estrazione';
 import { CV_ESEMPIO } from './esempio';
@@ -23,13 +23,13 @@ export function RichiestePage({ chi }: { chi: string }) {
     <Testata sopra="Gestione HR" prima="Richieste in" parola="attesa" />
     <p className="hub-hint">Voci che le persone hanno proposto perché mancano nelle liste. Dopo l’approvazione una voce si può selezionare da tutti; nel profilo la aggiunge solo l’interessato.</p>
     <div className="cv-schede" role="group" aria-label="Stato delle richieste">{([[false, 'In attesa'], [true, 'Concluse']] as const).map(([c, t]) => <button key={t} type="button" aria-pressed={concluse === c} onClick={() => setConcluse(c)}>{t} ({tutte.filter(r => (r.stato === 'attesa') !== c).length})</button>)}</div>
-    <div className="hub-table-card">{righe.length ? <table className="hub-table">
+    <RiquadroTabella>{righe.length ? <table className="hub-table">
       <thead><tr><th>Voce proposta</th><th>Lista</th><th>Chi e perché</th><th>{concluse ? 'Esito' : 'Inviata'}</th>{!concluse && <th><span className="hub-sr">Azioni</span></th>}</tr></thead>
       <tbody>{righe.map(r => <tr key={r.id}>
         <td className="client">{r.nome}</td><td>{ETICHETTA_LISTA[r.lista]}{r.gruppo && <div className="cv-dettaglio">{r.gruppo}</div>}</td><td>{nome(r.da)}<div className="cv-dettaglio">{r.motivo || 'Nessun motivo indicato'}</div></td>
         <td>{concluse ? <>{r.stato === 'approvata' ? `Approvata come «${r.nomeFinale}»` : `Non approvata: ${r.nota}`}<div className="cv-dettaglio">{giorno(r.decisaIl)}</div></> : giorno(r.creata)}</td>
         {!concluse && <td className="act"><button type="button" className="hub-row-btn ghost" onClick={() => setAperta({ r, azione: 'respingi' })}>Non approvare<span className="hub-sr"> {r.nome}</span></button><button type="button" className="hub-row-btn" onClick={() => setAperta({ r, azione: 'approva' })}>Approva<span className="hub-sr"> {r.nome}</span></button></td>}
-      </tr>)}</tbody></table> : <Vuoto>{concluse ? 'Non ci sono ancora richieste concluse.' : 'Nessuna richiesta in attesa. Quando una persona propone una voce, la trovi qui.'}</Vuoto>}</div>
+      </tr>)}</tbody></table> : <Vuoto>{concluse ? 'Non ci sono ancora richieste concluse.' : 'Nessuna richiesta in attesa. Quando una persona propone una voce, la trovi qui.'}</Vuoto>}</RiquadroTabella>
     {aperta && <Decisione key={aperta.r.id} {...aperta} chi={chi} onChiudi={() => setAperta(null)} onFatto={t => { setAperta(null); avvisa(t); }} />}
   </>;
 }
@@ -95,7 +95,7 @@ export function ListePage({ chi }: { chi: string }) {
       {etichetta && <select className="hub-filter" aria-label={etichetta} value={gruppo} onChange={e => setGruppo(e.target.value)}><option value="">{etichetta}: tutti</option>{gruppiDi(liste, lista).map(g => <option key={g}>{g}</option>)}</select>}
       <input className="hub-search" type="search" aria-label="Cerca nella lista" placeholder="Cerca una voce…" value={cerca} onChange={e => setCerca(e.target.value)} />
     </div>
-    <div className="hub-table-card">{voci.length ? <table className="hub-table"><thead><tr><th>Voce</th>{etichetta && <th>{etichetta}</th>}</tr></thead><tbody>{voci.slice(0, 100).map(v => <tr key={v.nome}><td className="client">{v.nome}</td>{etichetta && <td>{v.gruppi?.join(', ')}</td>}</tr>)}</tbody></table> : <Vuoto>{liste[lista].length ? 'Nessuna voce corrisponde alla ricerca.' : 'Questa lista è vuota: carica il file Excel corrispondente.'}</Vuoto>}</div>
+    <RiquadroTabella>{voci.length ? <table className="hub-table"><thead><tr><th>Voce</th>{etichetta && <th>{etichetta}</th>}</tr></thead><tbody>{voci.slice(0, 100).map(v => <tr key={v.nome}><td className="client">{v.nome}</td>{etichetta && <td>{v.gruppi?.join(', ')}</td>}</tr>)}</tbody></table> : <Vuoto>{liste[lista].length ? 'Nessuna voce corrisponde alla ricerca.' : 'Questa lista è vuota: carica il file Excel corrispondente.'}</Vuoto>}</RiquadroTabella>
     <p className="hub-hint" role="status">{conta(voci.length, 'voce', 'voci')}{voci.length > 100 && ', mostro le prime 100: usa la ricerca per trovare le altre'}.</p>
     {letta && <ConfermaListe letta={letta} attuali={liste} onChiudi={() => setLetta(null)} onConferma={() => { const tenute = sostituisciListe(chi, letta.liste); setLetta(null); avvisa(`Liste aggiornate.${tenute.length ? ` Ho mantenuto ${conta(tenute.length, 'voce approvata che non era', 'voci approvate che non erano')} nel file: ${tenute.join(', ')}.` : ''}`); }} />}
   </>;
@@ -129,12 +129,12 @@ export function ModelliPage({ chi }: { chi: string }) {
     <p className="hub-hint">Un modello è un file Word con segnaposto come {'{{nome}}'}. Puoi scaricare un modello esistente, cambiarne l’aspetto in Word e caricarlo qui, oppure caricare un documento senza segnaposto e farli inserire all’AI.</p>
     <CaricaModello testo="Trascina qui un modello Word" onPronto={pronto} />
     {note && <p className="cv-nota" role="status">Da completare a mano nel modello: {note}</p>}
-    <div className="hub-table-card"><table className="hub-table"><thead><tr><th>Modello</th><th>Disponibile</th><th><span className="hub-sr">Azioni</span></th></tr></thead><tbody>{tutti.map(m => {
+    <RiquadroTabella><table className="hub-table"><thead><tr><th>Modello</th><th>Disponibile</th><th><span className="hub-sr">Azioni</span></th></tr></thead><tbody>{tutti.map(m => {
       const acceso = !modelliSpenti.includes(m.id);
       return <tr key={m.id}><td><div className="cv-voce">{m.nome}</div><div className="cv-dettaglio">{m.descrizione}</div></td>
         <td><label className="cv-spunta"><input type="checkbox" checked={acceso} disabled={acceso && accesi === 1} onChange={e => accendiModello(chi, m.id, e.target.checked)} /> {acceso ? 'Sì' : 'No'}<span className="hub-sr">, {m.nome}</span></label></td>
         <td className="act">{!MODELLI_BASE.some(b => b.id === m.id) && <button type="button" className="hub-row-btn ghost" disabled={acceso && accesi === 1} onClick={() => setDaTogliere(m)}>Togli</button>}<button type="button" className="hub-row-btn ghost" onClick={() => scaricaBase(m)}>Scarica<span className="hub-sr"> {m.nome}</span></button><button type="button" className="hub-row-btn" aria-pressed={m === mostrato} onClick={() => setScelto(m.id)}>Anteprima<span className="hub-sr"> {m.nome}</span></button></td></tr>;
-    })}</tbody></table></div>
+    })}</tbody></table></RiquadroTabella>
     <section><h2 className="cv-titolo">Anteprima: {mostrato.nome}</h2><Anteprima modello={mostrato} cv={CV_ESEMPIO} /></section>
     {daTogliere && <Finestra titolo="Togliere questo modello?" onChiudi={() => setDaTogliere(null)} piede={chiudi => <><button type="button" className="hub-chip" onClick={chiudi}>Annulla</button><button type="button" className="hub-btn primary" onClick={() => { togliModello(chi, daTogliere.id); setDaTogliere(null); avvisa('Modello tolto.'); }}>Togli il modello</button></>}><p className="cv-testo">«{daTogliere.nome}» non sarà più disponibile. I CV già scaricati non cambiano.</p></Finestra>}
   </>;

@@ -9,7 +9,7 @@ import { anonimizza, nomeAnonimo, type Stile } from '../modelli/anonimo';
 import { creaRaccolta, scarica, type Formato } from '../modelli/modelli';
 import { chiave, conta, giorno, perNome } from '../testo';
 import { SEZIONI, type Liste, type Persona, type Profilo, type Voce } from '../tipi';
-import { Errore, Testata, Vuoto, messaggio, useAvviso } from '../ui';
+import { BarraFissa, Errore, RiquadroTabella, Testata, Vuoto, messaggio, useAvviso } from '../ui';
 import { EstraiCv, useModelli } from './Estrazione';
 
 /** Gruppo di persone scelto nel cruscotto. */
@@ -57,22 +57,22 @@ export function PersonePage({ chi, tutti: azienda, filtro, onFiltro, aperto, onA
     </div>
     <Filtri filtri={filtri} onCambia={setFiltri} profili={profili} responsabili={responsabili} persone={persone.filter(x => testi.has(x.email))} liste={liste} />
     {filtro && <div className="hub-tools"><span className="cv-filtro">Dal cruscotto: {filtro.etichetta}</span><button type="button" className="cv-testo-link" onClick={() => onFiltro(null)}>Togli il filtro</button></div>}
-    {attivi.length > 0 && <div className="cv-barra" role="group" aria-label="Estrazione dei CV selezionati">
+    {attivi.length > 0 && <BarraFissa nome="Estrazione dei CV selezionati">
       <strong>{conta(attivi.length, 'persona selezionata', 'persone selezionate')}</strong>
       <select className="hub-filter" aria-label="Modello" value={m?.id} onChange={e => setModello(e.target.value)}>{modelli.map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}</select>
       <select className="hub-filter" aria-label="Formato" value={m?.base ? formato : 'docx'} disabled={!m?.base} onChange={e => setFormato(e.target.value as Formato)}><option value="docx">Word</option><option value="pdf">PDF</option></select>
       <select className="hub-filter" aria-label="Nome nei CV" value={anonimo} onChange={e => setAnonimo(e.target.value as Stile | '')}><option value="">Con il nome</option><option value="iniziali">Anonimi: iniziali</option><option value="nome">Anonimi: nome e iniziale</option></select>
       <button type="button" className="hub-btn primary" disabled={occupato || !m} onClick={estrai}>{occupato ? 'Preparo i file…' : 'Estrai i CV'}</button>
-    </div>}
+    </BarraFissa>}
     {errore && <Errore>{errore}</Errore>}
-    <div className="hub-table-card">{righe.length ? <table className="hub-table">
+    <RiquadroTabella>{righe.length ? <table className="hub-table">
       <thead><tr><th className="cv-usa"><input type="checkbox" aria-label="Seleziona tutti" checked={tutti} onChange={() => setScelti(tutti ? new Set() : new Set(righe.map(p => p.email)))} /></th><th>Persona</th><th>Ruolo</th><th>Area organizzativa</th><th>Responsabile</th><th>Sezioni</th><th>Aggiornato</th><th><span className="hub-sr">Azioni</span></th></tr></thead>
       <tbody>{righe.map(p => {
         const persona = trovaPersona(persone, p.email)!;
         return <tr key={p.email}><td className="cv-usa"><input type="checkbox" aria-label={`Seleziona ${p.nome}`} checked={scelti.has(p.email)} onChange={() => setScelti(s => { const n = new Set(s); if (!n.delete(p.email)) n.add(p.email); return n; })} /></td>
           <td className="client">{p.nome}</td><td>{p.ruolo || 'Non indicato'}</td><td title={persona.org.join(', ')}>{persona.org.at(-1)}</td><td>{trovaPersona(persone, persona.responsabile ?? '')?.nome ?? 'Nessuno'}</td><td className="cv-num">{sezioniComplete(p)} di {SEZIONI.length}</td><td className="date">{giorno(ultimo(p))}</td>
           <td className="act"><button type="button" className="hub-row-btn" onClick={() => onApri(p.email)}>Apri il CV<span className="hub-sr"> di {p.nome}</span></button></td></tr>;
-      })}</tbody></table> : <Vuoto>Nessuna persona corrisponde alla ricerca. Prova con meno parole o togli i filtri.</Vuoto>}</div>
+      })}</tbody></table> : <Vuoto>Nessuna persona corrisponde alla ricerca. Prova con meno parole o togli i filtri.</Vuoto>}</RiquadroTabella>
     <p className="hub-hint" role="status">{conta(righe.length, 'persona', 'persone')} su {profili.length}.</p>
   </>;
 }

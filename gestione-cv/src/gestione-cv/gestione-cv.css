@@ -209,3 +209,22 @@
 .cv-destinatari summary{font-weight:700;color:var(--green);cursor:pointer}
 .cv-destinatari ul{max-height:150px;margin:8px 0 0;padding-left:20px;overflow-y:auto;font-size:13px;line-height:1.6}
 .cv-chip-link{display:inline-flex;align-items:center;text-decoration:none}
+
+/* intestazioni e barre grigie fisse durante lo scorrimento */
+.cv-riquadro{overflow:visible}
+.cv-riquadro.scorre{overflow:auto;max-height:max(220px,calc(var(--app-h,100vh) / var(--ui-zoom,1) - var(--cv-barra-h,0px) - 105px))}
+.cv-riquadro thead:not(.hub-sr) th{position:sticky;top:0;z-index:2}
+.cv-riquadro tbody :is(a,button,input,select){scroll-margin:130px 0 20px}
+@media (min-width:861px) and (min-height:520px){
+  .cv-barra{position:sticky;top:0;z-index:3}
+  .cv-riquadro:not(.scorre) thead:not(.hub-sr) th{top:var(--cv-barra-h,0)}
+}
+
+/* contorno dei campi con contrasto di almeno 3:1 sul fondo (WCAG 1.4.11) e fuoco ben visibile */
+.cv-root{--cv-contorno:rgb(38 38 38 / .58)}
+.cv-root :is(.hub-search,.hub-filter,.cv-field input,.cv-field select,.cv-field textarea,.cv-tendina-campo,.cv-filtri select,.cv-copilot textarea,.cv-destinatari){border-color:var(--cv-contorno)}
+.cv-root :is(.hub-search,.hub-filter,.cv-field input,.cv-field select,.cv-field textarea,.cv-tendina-campo,.cv-filtri select,.cv-copilot textarea):focus{border-color:var(--green);outline:2px solid var(--green);outline-offset:1px}
+.cv-root .cv-field.errata :is(input,select,textarea,.cv-tendina-campo){border-color:var(--grafite)}
+.cv-root .cv-tendina-pannello .cv-tendina-cerca{border-color:transparent transparent var(--cv-contorno)}
+.cv-testo-link{min-height:24px}
+.hub-filter{max-width:100%}

@@ -11,7 +11,7 @@ import { ConCopilot } from './ConCopilot';
 import { estrai, type Estratto, type Trovata } from '../lettura/estrai';
 import { conta } from '../testo';
 import { SEZIONI, vociVuote, type DocumentoCv, type NomeLista, type Profilo, type Sezione, type Voce } from '../tipi';
-import { Errore, Riga, Testata, ZonaFile, messaggio, useAvviso } from '../ui';
+import { Errore, Riga, RiquadroTabella, Testata, ZonaFile, messaggio, useAvviso } from '../ui';
 import type { CvHost } from '../CvPage';
 import type { CvView } from '../viste';
 import { EstraiCv } from './Estrazione';
@@ -140,7 +140,7 @@ function Revisione({ lavoro, onCambia, libera, chi, profilo }: { lavoro: Lavoro;
         <section key={s}>
           <div className="cv-card-capo"><h2 className="cv-titolo">{SEZIONE[s].titolo}</h2><span className="hub-hint">{qui.filter(v => v.scelta).length} di {qui.length} selezionate</span>
             <button type="button" className="hub-row-btn" onClick={() => setAperta({ sezione: s, voce: nuovaVoce(s), nuova: true })}>Aggiungi {SEZIONE[s].una}</button></div>
-          <div className="hub-table-card">{qui.length ? <table className="hub-table cv-revisione"><thead className="hub-sr"><tr><th>Usa</th><th>Voce</th><th>Esito</th><th>Azioni</th></tr></thead><tbody>
+          <RiquadroTabella>{qui.length ? <table className="hub-table cv-revisione"><thead className="hub-sr"><tr><th>Usa</th><th>Voce</th><th>Esito</th><th>Azioni</th></tr></thead><tbody>
             {qui.map(t => {
               const e = valuta(t, profilo), bloccata = !libera && (e.tipo === 'fuori' || e.tipo === 'incompleta' || e.tipo === 'uguale');
               const testo = libera ? (t.inLista ? 'In lista' : 'Come nel documento') : e.testo;
@@ -152,7 +152,7 @@ function Revisione({ lavoro, onCambia, libera, chi, profilo }: { lavoro: Lavoro;
                   <td className="act">{!libera && e.tipo === 'fuori' && <button type="button" className="hub-row-btn ghost" onClick={() => setProposta({ lista: SEZIONE[s].lista, nome: t.voce.voce, gruppo: t.voce.livello && s === 'istruzione' ? t.voce.livello : '' })}>Proponi a HR</button>}<button type="button" className="hub-row-btn" onClick={() => setAperta({ sezione: s, voce: t.voce, nuova: false })}>Correggi<span className="hub-sr"> {t.voce.voce}</span></button></td>
                 </tr>
               );
-            })}</tbody></table> : <p className="hub-hint pad">Nulla di riconosciuto in questa sezione.</p>}</div>
+            })}</tbody></table> : <p className="hub-hint pad">Nulla di riconosciuto in questa sezione.</p>}</RiquadroTabella>
         </section>
       );
     })}

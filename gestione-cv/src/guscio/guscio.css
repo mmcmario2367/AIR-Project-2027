@@ -104,6 +104,8 @@ dialog::backdrop{background:rgb(0 51 36 / .6)}
 .portal-tab[aria-expanded="true"]{top:100%}
 .portal-tab[aria-expanded="true"] svg{transform:rotate(180deg)}
 .portal-tab:hover,.portal-tab:focus-visible{background:var(--newgreen);color:var(--aqua);outline:0}
+.portal-tab:focus-visible{background:var(--aqua);color:var(--green)}
+.portal-tab:focus-visible svg{color:var(--green)}
 @media (prefers-reduced-motion:reduce){.portal-bar,.portal-top.is-open .portal-bar,.portal-tab{transition:none}}
 
 /* zoom e utente */
@@ -167,3 +169,16 @@ dialog::backdrop{background:rgb(0 51 36 / .6)}
 :root{--toast-edge:80px}
 :root:has(.cpf-panel){--toast-edge:456px}
 @media (max-width:760px){:root:has(.cpf-panel){--toast-edge:80px}}
+
+/* menu a sinistra su schermo stretto o con zoom del browser alto (WCAG 1.4.4 e 1.4.10): passa sopra la pagina e si apre a richiesta */
+.app-side-apri{display:none}
+/* con lo zoom della pagina al massimo il contenuto resta accanto al menu */
+@media (min-width:861px){.hub{flex-wrap:nowrap}.hub-main{flex:1 1 0}}
+@media (max-width:860px){
+  .hub-side.app-side{position:static;flex:1 0 100%;height:auto;gap:12px;padding:16px;overflow:visible}
+  .app-side .app-brand{flex-flow:row wrap;align-items:center;gap:8px 14px;padding-bottom:0;border-bottom:0}
+  .app-side .app-brand-name{margin-right:auto}
+  .app-side-apri{display:block;min-height:40px;padding:0 18px;border:1.5px solid var(--green);border-radius:999px;background:none;color:var(--green);font:700 12px/1 var(--font);cursor:pointer}
+  .app-side:not(.is-open)>:not(.app-brand){display:none}
+  .hub-main.top{flex-basis:100%;padding:24px 16px}
+}

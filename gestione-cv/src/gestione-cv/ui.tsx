@@ -1,5 +1,5 @@
 /* Piccoli componenti comuni alle pagine. */
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Messaggio breve in basso a destra. */
 export const Avviso = createContext<(testo: string) => void>(() => {});
@@ -58,6 +58,38 @@ export function Riga({ etichetta, obbligatorio, errore, suggerimento, larga, chi
       {errore ? <div id={`${id}-e`} className="cv-errore" role="alert">{errore}</div> : suggerimento && <div className="cv-aiuto">{suggerimento}</div>}
     </div>
   );
+}
+
+/** Riquadro di una tabella: l'intestazione resta visibile mentre la pagina scorre. Se la tabella è più larga dello spazio, scorre dentro il riquadro. */
+export function RiquadroTabella({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null), [scorre, setScorre] = useState(false);
+  useLayoutEffect(() => {
+    const r = ref.current;
+    if (!r || typeof ResizeObserver === 'undefined') return;
+    const misura = () => { const t = r.querySelector('table'); setScorre(!!t && t.offsetWidth > r.offsetWidth); };
+    const o = new ResizeObserver(misura);
+    o.observe(r);
+    const t = r.querySelector('table');
+    if (t) o.observe(t);
+    misura();
+    return () => o.disconnect();
+  });
+  return <div ref={ref} className={`hub-table-card cv-riquadro${scorre ? ' scorre' : ''}`} {...(scorre && { tabIndex: 0, role: 'region', 'aria-label': 'Tabella, scorre in orizzontale' })}>{children}</div>;
+}
+
+/** Barra grigia della selezione: resta in alto mentre la pagina scorre, e l'intestazione della tabella le si ferma sotto. */
+export function BarraFissa({ nome, children }: { nome: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const b = ref.current, pagina = b?.parentElement;
+    if (!b || !pagina) return;
+    const misura = () => pagina.style.setProperty('--cv-barra-h', `${b.offsetHeight}px`);
+    misura();
+    const o = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
+    o?.observe(b);
+    return () => { o?.disconnect(); pagina.style.removeProperty('--cv-barra-h'); };
+  }, []);
+  return <div ref={ref} className="cv-barra" role="group" aria-label={nome}>{children}</div>;
 }
 
 /** Trascinamento o scelta di un file. */

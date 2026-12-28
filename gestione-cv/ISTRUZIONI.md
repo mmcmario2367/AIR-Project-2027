@@ -37,6 +37,8 @@ Porta il mouse sul bordo superiore della pagina, oppure premi la linguetta «Por
 
 In Modello AI scegli Nessun modello, Copilot 365 oppure Claude. La scelta vale per la lettura dei CV e per proporre il metodo con cui adattare i modelli Word, e dura fino alla chiusura della pagina.
 
+Con − e + ingrandisci la pagina fino al 200%. Il menu a sinistra non cambia: per ingrandire tutto usa lo zoom del browser (Ctrl o Cmd e +). Con uno zoom alto il menu si raccoglie nel pulsante Menu.
+
 ## Sollecitare chi non aggiorna il CV
 
 1. Come Valentina Longo (HR), apri Persone > CV da aggiornare.

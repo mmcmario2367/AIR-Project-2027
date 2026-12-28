@@ -14,7 +14,7 @@ export function PortalFrame({ azioni, userName, children }: { /** funzioni nella
           <ZoomControl inline />
           <div className="hub-badge"><div className="hub-avatar" role="img" aria-label={userName} title={userName}>{initials}</div></div>
         </header>
-        <button {...bar.tabProps} className="portal-tab" aria-controls="portal-bar" aria-label="Mostra le funzioni principali">
+        <button {...bar.tabProps} className="portal-tab" aria-controls="portal-bar" aria-label="Portale: mostra le funzioni principali">
           Portale
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </button>
