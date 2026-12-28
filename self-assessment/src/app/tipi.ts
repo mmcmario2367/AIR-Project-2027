@@ -22,6 +22,8 @@ export interface Commento { autore: string; nome: string; data: string; testo: s
 export interface Processo {
   id: string; area: string; nome: string; descrizione: string; referente: string; attivita: Attivita[];
   stato: Stato; versione: number; commenti: Commento[]; proposto: boolean;
+  /** conversazione con cui il compilatore ha descritto il processo */
+  intervista?: { da: 'io' | 'sa'; testo: string }[];
   creato: string; creatoDa: string; aggiornato: string; aggiornatoDa: string; inviato: string;
 }
 export interface VoceDiario { id: string; processo: string; attivita: string; autore: string; data: string; minuti: number; quantita: number; nota: string; creato: string }

@@ -17,7 +17,7 @@ DB = os.path.join(DATI, "archivio.sqlite")
 SETF = os.path.join(DATI, "impostazioni.json")
 API = os.environ.get("SA_API_URL", "https://api.anthropic.com/v1/messages")
 MODELLI = ["claude-sonnet-5-6", "claude-opus-5-6"]
-MAX_ORA = 60  # richieste a Claude in un'ora, sommando tutti gli utenti
+MAX_ORA = 400  # richieste a Claude in un'ora, sommando tutti gli utenti (un'intervista ne usa una per risposta)
 RUOLI = ("compilatore", "consulente", "amministratore")
 STATI = ("da compilare", "in compilazione", "inviato", "da chiarire", "validato")
 FREQUENZE = {"giorno": 220, "settimana": 46, "mese": 12, "trimestre": 4, "anno": 1}
@@ -249,6 +249,13 @@ def pulisci_attivita(a):
     }
 
 
+def pulisci_intervista(l):
+    """Conversazione con cui il compilatore ha descritto il processo: ultimi 300 messaggi."""
+    if not isinstance(l, list):
+        return []
+    return [{"da": "io" if m.get("da") == "io" else "sa", "testo": testo(m.get("testo"), 2000)} for m in l[-300:] if isinstance(m, dict) and m.get("testo")]
+
+
 def ore_annue(a):
     if a.get("minuti") is None or a.get("volume") is None or a.get("frequenza") not in FREQUENZE:
         return None
@@ -287,6 +294,7 @@ def salva_processo(u, dati):
         "id": vecchio["id"] if vecchio else nuovo_id("p"), "area": area, "nome": nome,
         "descrizione": testo(dati.get("descrizione"), 4000), "referente": testo(dati.get("referente"), 200),
         "attivita": [pulisci_attivita(a) for a in att if isinstance(a, dict)],
+        "intervista": pulisci_intervista(dati["intervista"]) if "intervista" in dati else (vecchio or {}).get("intervista", []),
         "stato": stato, "versione": (vecchio["versione"] + 1) if vecchio else 1,
         "commenti": vecchio["commenti"] if vecchio else [], "proposto": vecchio.get("proposto", False) if vecchio else False,
         "creato": vecchio["creato"] if vecchio else adesso(), "creatoDa": vecchio["creatoDa"] if vecchio else u["id"],
@@ -395,6 +403,10 @@ def oggetto(**campi):
 SCHEMA_ATTIVITA = oggetto(note=S, attivita={"type": "array", "items": oggetto(
     nome=S, descrizione=S, chi=S, sistemi=S, frequenza={"type": "string", "enum": [*FREQUENZE, ""]},
     automazione={"type": "string", "enum": ["manuale", "parziale", "automatica", ""]})})
+NUMERO = {"anyOf": [{"type": "number"}, {"type": "null"}]}
+SCHEMA_INTERVISTA = oggetto(risposta=S, scelte={"type": "array", "items": S}, descrizione=S, finito={"type": "boolean"}, attivita={"type": "array", "items": oggetto(
+    id=S, nome=S, chi=S, minuti=NUMERO, volume=NUMERO, frequenza={"type": "string", "enum": [*FREQUENZE, ""]}, sistemi=S,
+    automazione={"type": "string", "enum": ["manuale", "parziale", "automatica", ""]}, rilavorazioni=NUMERO, problemi=S)})
 SCHEMA_SINTESI = oggetto(sintesi=S, hotspot={"type": "array", "items": oggetto(attivita=S, motivo=S)},
                          usecase={"type": "array", "items": oggetto(nome=S, leva={"type": "string", "enum": ["orchestrazione", "automazione dei dati", "AI generativa", "analisi dei dati", "organizzazione"]}, attivita={"type": "array", "items": S}, perche=S)},
                          incoerenze={"type": "array", "items": S}, domande={"type": "array", "items": S})
@@ -407,6 +419,19 @@ Regole:
 - frequenza e automazione solo se il testo le indica chiaramente; altrimenti stringa vuota.
 - In note scrivi in una o due frasi che cosa il dipendente deve ancora completare (di solito tempi e volumi).
 Rispondi in italiano."""
+
+SISTEMA_INTERVISTA = """Intervisti un dipendente di Spindox per ricostruire un processo di back office, per il self-assessment del programma AIR. Parli come un collega gentile e pratico, mai burocratico.
+Ricevi il processo come lo conosci finora (descrizione e passi) e la conversazione. Ogni volta restituisci:
+- risposta: UNA sola domanda breve (massimo due frasi), preceduta se serve da una conferma di poche parole. Mai elenchi, mai domande multiple.
+- scelte: da 0 a 5 risposte rapide plausibili che il dipendente può toccare invece di scrivere (per esempio "15 minuti", "20 al giorno", "A mano", "Il processo finisce qui").
+- descrizione: la descrizione aggiornata del processo, con la prima riga "Parte quando: ..." e, quando lo sai, una riga "Si chiude: ...".
+- attivita: l'elenco COMPLETO e aggiornato dei passi, nell'ordine in cui si svolgono. Mantieni l'id dei passi esistenti; per un passo nuovo usa id vuoto. Unisci o dividi i passi solo se il dipendente lo dice.
+- finito: true solo quando il dipendente conferma che il processo è completo e non mancano tempi, volumi e grado di automazione dei passi.
+Che cosa raccogliere per ogni passo: nome breve (come un titolo), chi lo svolge (ruolo, non il nome di una persona), minuti per ogni occorrenza senza attese, quante volte capita (volume) e in quale periodo (frequenza: giorno, settimana, mese, trimestre, anno), se si fa a mano, in parte automatico o automatico, gli strumenti usati, eventuali problemi e la percentuale di pratiche da rifare.
+Ordine delle domande: prima da che cosa parte il processo, poi i passi uno alla volta nell'ordine, poi come si chiude. Se il dipendente racconta più passi in una frase, registrali tutti e poi chiedi i dati mancanti del primo.
+Regole sui numeri: inserisci minuti, volume e rilavorazioni SOLO se il dipendente li ha detti; altrimenti null. Converti le espressioni ("mezz'ora" = 30, "un paio d'ore" = 120, "tutti i giorni" = volume 1 al giorno). Se un numero sembra implausibile (per esempio più di 8 ore al giorno su un solo passo), chiedi conferma.
+Se il dipendente dice "io", usa come ruolo quello del referente del processo se c'è, altrimenti chiedi il ruolo una volta.
+Non inventare passi, sistemi o problemi che il dipendente non ha detto. Scrivi in italiano."""
 
 SISTEMA_SINTESI = """Sei un consulente di operational excellence del programma AIR di Spindox. Ricevi il self-assessment di un'area: processi, attività, tempi per occorrenza, volumi, frequenze, ore annue calcolate, grado di automazione, criticità, rilavorazioni, problemi e idee dei dipendenti.
 Produci:
@@ -715,6 +740,16 @@ class H(BaseHTTPRequestHandler):
             if len(t) < 40:
                 raise Errore(400, "Descrivi il processo con qualche frase in più.")
             return domanda(s, SISTEMA_ATTIVITA, "Processo: %s\n\n<descrizione>\n%s\n</descrizione>" % (testo(d.get("processo"), 200), t), SCHEMA_ATTIVITA)
+        if p == "/api/ai/intervista":
+            pr = d.get("processo") if isinstance(d.get("processo"), dict) else {}
+            stato = {"nome": testo(pr.get("nome"), 200), "referente": testo(pr.get("referente"), 200), "descrizione": testo(pr.get("descrizione"), 4000),
+                     "attivita": [{k: a.get(k) for k in ("id", "nome", "chi", "minuti", "volume", "frequenza", "sistemi", "automazione", "rilavorazioni", "problemi")}
+                                  for a in (pulisci_attivita(x) for x in (pr.get("attivita") or [])[:60] if isinstance(x, dict))]}
+            msg = pulisci_intervista(d.get("messaggi"))[-40:]
+            if not msg or msg[-1]["da"] != "io":
+                raise Errore(400, "Scrivi una risposta.")
+            conv = "\n".join(("DIPENDENTE: " if m["da"] == "io" else "INTERVISTATORE: ") + m["testo"] for m in msg)
+            return domanda(s, SISTEMA_INTERVISTA, "<processo>\n%s\n</processo>\n\n<conversazione>\n%s\n</conversazione>" % (json.dumps(stato, ensure_ascii=False), conv), SCHEMA_INTERVISTA)
         if p == "/api/ai/sintesi":
             if u["ruolo"] == "compilatore":
                 raise Errore(403, "Funzione riservata ai consulenti AIR.")

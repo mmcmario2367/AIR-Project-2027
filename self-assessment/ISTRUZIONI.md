@@ -18,11 +18,12 @@ Il self-assessment sostituisce le interviste dell'assessment AIR. Chi lavora nei
 ## Per chi compila
 
 1. Apri **I miei processi**. Trovi i processi proposti per la tua area; se ne manca uno, premi **Aggiungi un processo**.
-2. Apri il processo e premi **Aggiungi un'attività** per ogni passo. Per ciascuno indica minuti ogni volta, quante volte e il periodo (al giorno, alla settimana, al mese, al trimestre, all'anno), come si svolge oggi e i problemi. Le ore l'anno si calcolano da sole.
-3. Se preferisci raccontare il processo a parole, usa **Descrivi il processo a parole**: Claude propone l'elenco delle attività, tempi e volumi li inserisci tu.
-4. Premi **Salva la bozza** quando vuoi, e **Invia ai consulenti** quando hai finito.
-5. Per qualche giorno, nel **Diario delle pratiche** registra quanto impieghi su pratiche reali: serve a verificare le stime.
-6. Se lo stato diventa **da chiarire**, trovi la domanda in fondo alla pagina del processo: rispondi lì.
+2. Apri il processo: si apre la scheda **Racconta**. Rispondi alle domande una alla volta, scrivendo o toccando le risposte rapide ("15 minuti", "20 al mese", "A mano"). Ogni risposta aggiunge o completa un passo e il **flowchart** accanto si disegna mentre rispondi, con una corsia per ruolo. Le risposte si salvano da sole; **Annulla l'ultima risposta** torna indietro di un passo.
+3. Con il collegamento a Claude attivo puoi scegliere **Conversazione libera**: racconti il processo con parole tue, anche più passi in una frase, e Claude ti chiede solo i dati che mancano. Senza Claude restano le **Domande guidate**, che funzionano sempre.
+4. Nella scheda **Flowchart** clicchi su un passo per correggerne i dati, spostarlo o aggiungerne uno dopo; **Scarica il flowchart** salva l'immagine. La scheda **Elenco dei campi** resta per chi preferisce compilare i campi uno per uno.
+5. Premi **Salva la bozza** quando vuoi, e **Invia ai consulenti** quando hai finito.
+6. Per qualche giorno, nel **Diario delle pratiche** registra quanto impieghi su pratiche reali: serve a verificare le stime.
+7. Se lo stato diventa **da chiarire**, trovi la domanda in fondo alla pagina del processo: rispondi lì.
 
 La pagina **Come compilare** spiega le definizioni con un esempio.
 

@@ -69,3 +69,46 @@ label.hub-row-btn{cursor:pointer}
 @media (max-width:700px){.sa-def{grid-template-columns:1fr}}
 .sa-root .hub-table td{white-space:normal}
 .sa-nowrap{white-space:nowrap}
+
+/* Racconta: conversazione e flowchart affiancati */
+.sa-schede{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1.5px solid var(--sabbia);padding-bottom:0}
+.sa-schede [role=tab]{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;background:none;color:var(--green);font:700 12px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.sa-schede [role=tab].on{border-bottom-color:var(--green)}
+.sa-schede .hub-count{margin-left:auto}
+.sa-racconta{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.sa-racconta{grid-template-columns:1fr}}
+.sa-racconta-flusso{min-width:0;display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+.sa-chat{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--sabbia);background:#fff;min-height:520px;max-height:calc(100vh - 160px)}
+.sa-chat-capo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--green)}
+.sa-chat-capo strong{font:400 22px/1.1 var(--serif);letter-spacing:-.02em}
+.sa-segmenti{display:inline-flex;border:1.5px solid var(--green);border-radius:999px;overflow:hidden}
+.sa-segmenti button{min-height:32px;padding:0 12px;border:0;background:none;color:var(--green);font:700 10.5px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.sa-segmenti button.on{background:var(--green);color:var(--bone)}
+.sa-chat-lista{flex:1 1 auto;min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.sa-bolla{max-width:88%;padding:10px 14px;border-radius:14px;line-height:1.45;white-space:pre-wrap;font-size:14px}
+.sa-bolla.sa{align-self:flex-start;background:var(--bone);border:1px solid var(--sabbia);color:var(--grafite);border-bottom-left-radius:4px}
+.sa-bolla.io{align-self:flex-end;background:var(--green);color:var(--bone);border-bottom-right-radius:4px}
+.sa-bolla.attesa{letter-spacing:.3em;color:var(--green)}
+.sa-rapide{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+.sa-rapide button{flex:0 0 auto;width:auto;min-height:34px;padding:0 14px;border:1.5px solid var(--green);border-radius:999px;background:#fff;color:var(--green);font:600 13px/1 var(--font);cursor:pointer}
+.sa-rapide button:hover{background:var(--aqua)}
+.sa-chat-scrivi{display:flex;flex-direction:column;gap:8px}
+.sa-chat-scrivi textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--sabbia);font:400 14px/1.4 var(--font);resize:vertical}
+.sa-chat-scrivi textarea:focus{outline:0;border-color:var(--green)}
+.sa-chat-tasti{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Flowchart */
+.sa-flusso{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sa-flusso-tela{overflow:auto;border:1.5px solid var(--sabbia);background:#fff;max-height:70vh}
+.sa-flusso-tela svg{display:block;flex:0 0 auto}
+.sa-flusso-piano{display:flex;align-items:flex-start}
+.sa-flusso-corsie{position:sticky;left:0;z-index:1;flex:0 0 auto;box-sizing:border-box}
+.sa-flusso-corsie div{box-sizing:border-box;display:flex;align-items:center;padding:0 14px;background:var(--sabbia);border-bottom:1px solid #fff;font:700 13px/1.25 var(--font);color:var(--green)}
+.sa-flusso-tela svg g[role=button]:focus{outline:none}
+.sa-flusso-tela svg g[role=button]:focus rect:first-child{stroke:var(--grafite);stroke-width:3}
+.sa-flusso-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:12px;color:var(--muted)}
+.sa-flusso-legenda span{display:inline-flex;align-items:center;gap:6px}
+.sa-flusso-legenda i{display:inline-block;width:18px;height:12px;border:1.5px solid var(--green);border-radius:3px}
+.sa-flusso-legenda i.tratteggio{border-style:dashed}
+.sa-flusso-legenda i.barra{height:5px;border:0;background:var(--newgreen)}
+.sa-flusso-legenda .hub-row-btn{margin-left:auto}

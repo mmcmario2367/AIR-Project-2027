@@ -40,3 +40,7 @@ export interface PropostaAttivita { note: string; attivita: { nome: string; desc
 export const proponiAttivita = (processo: string, testo: string) => manda<PropostaAttivita>('ai/attivita', { processo, testo });
 export interface Sintesi { sintesi: string; hotspot: { attivita: string; motivo: string }[]; usecase: { nome: string; leva: string; attivita: string[]; perche: string }[]; incoerenze: string[]; domande: string[] }
 export const chiediSintesi = (area: string) => manda<Sintesi>('ai/sintesi', { area });
+
+export interface PassoAi { id: string; nome: string; chi: string; minuti: number | null; volume: number | null; frequenza: string; sistemi: string; automazione: string; rilavorazioni: number | null; problemi: string }
+export interface TurnoAi { risposta: string; scelte: string[]; descrizione: string; finito: boolean; attivita: PassoAi[] }
+export const turnoIntervista = (processo: Processo, messaggi: { da: 'io' | 'sa'; testo: string }[]) => manda<TurnoAi>('ai/intervista', { processo, messaggi });

@@ -8,6 +8,9 @@ export function Guida() {
       <Riquadro titolo="Perché ti chiediamo questi dati">
         <p className="hub-hint">Il programma AIR cerca dove l’automazione e l’intelligenza artificiale possono togliere lavoro ripetitivo. Per capirlo servono i passi dei processi, quanto tempo richiedono e quante volte capitano. Nessun dato serve a valutare le persone: interessano le attività, non chi le svolge.</p>
       </Riquadro>
+      <Riquadro titolo="Come si compila">
+        <p className="hub-hint">Apri il processo e rispondi alle domande nella scheda «Racconta»: una domanda alla volta, con risposte rapide da toccare. Il flowchart si disegna mentre rispondi; se qualcosa non torna, clicca sul passo e correggilo. Le risposte si salvano da sole.</p>
+      </Riquadro>
       <Riquadro titolo="Le quattro informazioni che contano">
         <dl className="sa-def">
           <dt>Attività</dt><dd>Un passo con un risultato riconoscibile, per esempio «Compilazione del DGUE» o «Controllo delle presenze del mese». Né un clic né un intero processo: di solito un processo ha da 3 a 15 attività.</dd>
