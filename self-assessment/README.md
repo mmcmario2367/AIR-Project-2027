@@ -26,6 +26,7 @@ Servizio `self-assessment`, collegato al ramo `main`: cartella principale `self-
 | --- | --- |
 | `SA_CLOUD` | `1`, attiva l'accesso con email e password |
 | `SA_ADMIN` | primo amministratore, `email\|password\|Nome Cognome`; serve solo al primo avvio, poi le persone si gestiscono nell'applicazione |
+| `SA_ADMIN_RESET` | recupero accesso: con un valore qualsiasi (es. `1`) la password dell'amministratore torna quella scritta in `SA_ADMIN`; vale una volta per ogni valore, poi si può togliere |
 | `DATABASE_URL` | indirizzo interno del Postgres di Render |
 | `ANTHROPIC_API_KEY` | chiave API di Claude; se manca, le funzioni con Claude sono spente |
 | `SA_MODEL` | facoltativa, modello diverso da `claude-sonnet-5-6` |

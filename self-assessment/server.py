@@ -140,6 +140,18 @@ def inizializza():
     adm = os.environ.get("SA_ADMIN", "").split("|")
     if len(adm) >= 2 and adm[0].strip() and adm[1] and not uno("utente", adm[0].strip().lower()):
         scrivi("utente", {"id": adm[0].strip().lower(), "nome": (adm[2] if len(adm) > 2 else adm[0]).strip(), "ruolo": "amministratore", "aree": [], **hash_password(adm[1])})
+    # Recupero accesso: con SA_ADMIN_RESET impostata, la password dell'amministratore torna quella di SA_ADMIN.
+    # Vale una volta sola per ogni coppia di valori, così i riavvii successivi non annullano un cambio fatto dall'app.
+    if len(adm) >= 2 and adm[1] and os.environ.get("SA_ADMIN_RESET"):
+        segno = hashlib.sha256(("%s|%s" % (os.environ["SA_ADMIN_RESET"], adm[1])).encode()).hexdigest()
+        r = conn().esegui("SELECT valore FROM segreti WHERE chiave=?", ("reset_admin",), True)
+        u = uno("utente", adm[0].strip().lower())
+        if u and (not r or r[0][0] != segno):
+            u.update(hash_password(adm[1]))
+            u.pop("disattivo", None)
+            scrivi("utente", u)
+            conn().esegui("INSERT INTO segreti VALUES (?,?) ON CONFLICT (chiave) DO UPDATE SET valore=excluded.valore", ("reset_admin", segno))
+            print("Password dell'amministratore %s reimpostata da SA_ADMIN" % u["id"], flush=True)
     if not CLOUD and not tutti("utente"):
         for email, nome, ruolo, aree in PROVA:
             scrivi("utente", {"id": email, "nome": nome, "ruolo": ruolo, "aree": aree})
