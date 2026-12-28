@@ -54,7 +54,7 @@ Convalida: quando una persona aggiunge o cambia una certificazione, la richiesta
 
 Rinnovo:
 
-1. Come Giulia Bianchi, apri Il mio CV > Certificazioni. Accanto a quelle scadute, o in scadenza entro 90 giorni, c'è Chiedi a HR il rinnovo.
+1. Come Giulia Bianchi, apri Il mio CV > Certificazioni. Accanto a quelle scadute, o in scadenza entro 90 giorni, c'è Chiedi a HR il rinnovo. Il pulsante Allega certificazione è già previsto ma non ancora attivo.
 2. Come Valentina Longo (HR), apri Gestione HR > Rinnovi da gestire e premi Prendi in carico.
 3. Premi Avvia con l'ente: trovi la mail già scritta da spedire all'ente. Poi premi Segna come avviato.
 4. A rinnovo ottenuto premi Segna come rinnovata. La persona aggiorna la data di scadenza e HR la convalida.

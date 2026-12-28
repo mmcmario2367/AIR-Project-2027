@@ -232,3 +232,4 @@
 /* convalida, scadenza e rinnovo sotto una certificazione */
 .cv-stati{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:13px;line-height:1.45}
 .cv-stati .hub-tag{margin-left:0}
+.cv-allega{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
