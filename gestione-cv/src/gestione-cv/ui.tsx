@@ -92,6 +92,12 @@ export function BarraFissa({ nome, children }: { nome: string; children: ReactNo
   return <div ref={ref} className="cv-barra" role="group" aria-label={nome}>{children}</div>;
 }
 
+/** Da attivare quando ci sarà un archivio per i file: per ora il pulsante è solo previsto. */
+export function AllegaCertificazione() {
+  const nota = useId();
+  return <div className="cv-allega larga"><button type="button" className="hub-chip" disabled aria-describedby={nota}>Allega certificazione</button><span id={nota} className="cv-aiuto">Non ancora disponibile.</span></div>;
+}
+
 /** Trascinamento o scelta di un file. */
 export function ZonaFile({ accetta, testo, occupata, onFile, piu }: { accetta: string; testo: string; occupata?: string; onFile: (f: File[]) => void; piu?: boolean }) {
   const [sopra, setSopra] = useState(false), id = useId();

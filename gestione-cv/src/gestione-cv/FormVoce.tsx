@@ -6,7 +6,7 @@ import { proponiVoce, useArchivio } from './archivio';
 import { GRUPPO_LISTA, SEZIONE, completa, controlla, erroreAnno, FUORI_LISTA, gruppiDi, type Campo, type Errori } from './campi';
 import { conta, leggiData, mostraData, pulisci, simili } from './testo';
 import type { NomeLista, Sezione, Voce } from './tipi';
-import { Errore, Finestra, Riga, messaggio, useAvviso } from './ui';
+import { AllegaCertificazione, Errore, Finestra, Riga, messaggio, useAvviso } from './ui';
 
 export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSalva, onChiudi }: {
   sezione: Sezione; iniziale: Voce; nuova: boolean; chi: string;
@@ -96,6 +96,7 @@ export function FormVoce({ sezione, iniziale, nuova, libera, chi, verifica, onSa
             </Riga>
           );
         })}
+        {sezione === 'certificazioni' && !libera && <AllegaCertificazione />}
         {generale && <Errore>{generale}</Errore>}
         <button type="submit" hidden />
       </form>

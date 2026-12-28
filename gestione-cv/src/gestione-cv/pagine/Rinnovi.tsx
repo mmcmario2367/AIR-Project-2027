@@ -5,7 +5,7 @@ import { trovaPersona } from '../gerarchia';
 import { bozzaEnte, collegamentoEnte, statoScadenza } from '../scadenze';
 import { giorno, mostraData } from '../testo';
 import type { Certificazione, Rinnovo } from '../tipi';
-import { Errore, Finestra, Riga, RiquadroTabella, Testata, Vuoto, messaggio, useAvviso } from '../ui';
+import { AllegaCertificazione, Errore, Finestra, Riga, RiquadroTabella, Testata, Vuoto, messaggio, useAvviso } from '../ui';
 
 const SCHEDE: [string, Rinnovo['stato'][]][] = [['In coda', ['coda']], ['In carico', ['carico']], ['Avviati con l’ente', ['ente']], ['Conclusi', ['rinnovata', 'chiusa']]];
 const VUOTE = ['Nessuna richiesta in coda. Quando una persona chiede un rinnovo, la trovi qui.', 'Nessuna richiesta in carico. Prendine una dalla coda.', 'Nessun rinnovo avviato con un ente.', 'Non ci sono ancora rinnovi conclusi.'];
@@ -90,8 +90,7 @@ export function ChiediRinnovo({ c, chi, onFatto, onChiudi }: { c: Certificazione
       <form className="cv-modulo" onSubmit={e => { e.preventDefault(); invia(); }}>
         <div className="larga"><div className="cv-voce">{c.voce}</div><div className="cv-dettaglio">{[c.ente, `${statoScadenza(c) === 'scaduta' ? 'scaduta' : 'scade'} ${mostraData(c.scadenza)}`].filter(Boolean).join(' · ')}</div></div>
         <Riga etichetta="Messaggio per HR" larga suggerimento="Facoltativo: per esempio, se serve per un progetto o una gara.">{id => <textarea id={id} rows={3} value={testo} onChange={e => setTesto(e.target.value)} />}</Riga>
-        {/* Da attivare quando ci sarà un archivio per i file: per ora il pulsante è solo previsto. */}
-        <div className="cv-allega larga"><button type="button" className="hub-chip" disabled aria-describedby="cv-allega-nota">Allega certificazione</button><span id="cv-allega-nota" className="cv-aiuto">Non ancora disponibile.</span></div>
+        <AllegaCertificazione />
         <p className="hub-hint larga">La richiesta entra nella coda di HR, che avvia il rinnovo con l’ente. Seguirai lo stato da questa pagina.</p>
         {errore && <Errore>{errore}</Errore>}
       </form>
