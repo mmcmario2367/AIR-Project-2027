@@ -51,6 +51,12 @@ La barra in alto contiene solo funzioni di questa applicazione, nel componente `
 
 `solleciti.ts` trova i CV fermi o mai compilati e compone la bozza come file `.eml` con i destinatari in copia nascosta. Il mittente è l'utente corrente. Nulla viene inviato dall'applicazione.
 
+## Convalida e rinnovo delle certificazioni
+
+L'archivio ha due elenchi in più, `convalide` e `rinnovi`. Ogni salvataggio confronta le certificazioni prima e dopo e crea le convalide (`allineaCertificazioni` in `archivio.ts`). `conConvalidate` restituisce il profilo con gli ultimi dati approvati: va usato ovunque un CV esca dall'applicazione. Se un archivio non ha convalide, tutte le certificazioni partono in attesa.
+
+Stati di un rinnovo: `coda`, `carico`, `ente`, poi `rinnovata` o `chiusa`. Solo chi ha preso in carico la richiesta la porta avanti; chiunque in HR può rimetterla in coda finché non è avviata con l'ente.
+
 ## Accessibilità
 
 Verifica del 28 dicembre 2026 sui criteri WCAG 2.2 A e AA, con axe-core su tutte le pagine del ruolo HR, in Chromium: nessuna violazione automatica a 1280 px, con zoom del browser al 200% e al 400%, e con zoom della pagina al 200%. Provati anche fuoco da tastiera, spaziatura del testo e chiusura della barra con Esc. Mancano la prova con un lettore di schermo e quella su Safari e Firefox: il risultato non equivale a una dichiarazione di conformità.

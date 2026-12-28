@@ -48,6 +48,19 @@ Con − e + ingrandisci la pagina fino al 200%. Il menu a sinistra non cambia: p
 
 L'applicazione non invia nulla.
 
+## Convalida e rinnovo delle certificazioni
+
+Convalida: quando una persona aggiunge o cambia una certificazione, la richiesta arriva a HR in Gestione HR > Richieste in attesa > Certificazioni da convalidare. HR convalida, oppure rifiuta indicando il motivo. Nei CV estratti e nei conteggi entrano solo i dati convalidati.
+
+Rinnovo:
+
+1. Come Giulia Bianchi, apri Il mio CV > Certificazioni. Accanto a quelle scadute, o in scadenza entro 90 giorni, c'è Chiedi a HR il rinnovo.
+2. Come Valentina Longo (HR), apri Gestione HR > Rinnovi da gestire e premi Prendi in carico.
+3. Premi Avvia con l'ente: trovi la mail già scritta da spedire all'ente. Poi premi Segna come avviato.
+4. A rinnovo ottenuto premi Segna come rinnovata. La persona aggiorna la data di scadenza e HR la convalida.
+
+L'applicazione non invia nulla all'ente.
+
 ## I CV fittizi
 
 Persone, aziende e dati sono inventati. La lettura con le sole regole è stata provata su tutti e cinque; quella con Claude è da verificare.
@@ -70,7 +83,8 @@ Persone, aziende e dati sono inventati. La lettura con le sole regole è stata p
 | CV delle persone | Consultare ed estrarre i CV visibili, sommando più filtri | Responsabili, figure apicali e HR |
 | Cruscotto | Contare competenze, lingue ed esperienze per area, direzione, divisione e unit | Responsabili, figure apicali e HR |
 | CV da aggiornare | Trovare i CV fermi da più di 90 giorni o mai compilati e preparare un sollecito unico | HR |
-| Richieste, Liste validate, Modelli di CV | Approvare voci nuove, aggiornare le liste, caricare modelli Word | HR |
+| Richieste, Liste validate, Modelli di CV | Approvare voci nuove, convalidare certificazioni, aggiornare le liste, caricare modelli Word | HR |
+| Rinnovi da gestire | Seguire le richieste di rinnovo delle certificazioni, dalla coda all'esito | HR |
 | Visibilità dei CV | Dare la visibilità completa a figure apicali come CEO e Director | HR |
 
 ## Avvio sul proprio computer

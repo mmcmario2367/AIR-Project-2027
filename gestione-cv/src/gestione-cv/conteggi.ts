@@ -1,4 +1,5 @@
 /* Conteggi del cruscotto: quante persone hanno una competenza, una lingua, un'esperienza. */
+import { statoScadenza } from './scadenze';
 import { LIVELLI_COMPETENZA, type Esperienza, type Liste, type Profilo } from './tipi';
 
 export type Tema = 'tecniche' | 'lingue' | 'esperienze' | 'certificazioni';
@@ -36,8 +37,5 @@ export function conta(profili: Profilo[], liste: Liste, tema: Tema, { minimo = '
 }
 
 /** Persone con una certificazione che scade entro i giorni indicati. */
-export function inScadenza(profili: Profilo[], giorni = 90, adesso = new Date()): string[] {
-  const chiaveMese = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const da = chiaveMese(adesso), a = chiaveMese(new Date(adesso.getTime() + giorni * 864e5));
-  return profili.filter(p => p.certificazioni.some(c => { const s = c.scadenza.length === 4 ? `${c.scadenza}-12` : c.scadenza; return s && s >= da && s <= a; })).map(p => p.email);
-}
+export const inScadenza = (profili: Profilo[], giorni = 90, adesso = new Date()): string[] =>
+  profili.filter(p => p.certificazioni.some(c => statoScadenza(c, giorni, adesso) === 'in scadenza')).map(p => p.email);

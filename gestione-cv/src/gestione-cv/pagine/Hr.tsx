@@ -1,6 +1,6 @@
 /* Pagine riservate a HR: richieste di nuove voci, liste validate, modelli di CV. */
 import { useMemo, useState } from 'react';
-import { accendiModello, aggiungiModello, approvaRichiesta, respingiRichiesta, richiesteVisibili, sostituisciListe, togliModello, useArchivio, voceInLista } from '../archivio';
+import { accendiModello, aggiungiModello, approvaRichiesta, convalideVisibili, respingiRichiesta, richiesteVisibili, sostituisciListe, togliModello, useArchivio, voceInLista } from '../archivio';
 import { ETICHETTA_LISTA, GRUPPO_LISTA, gruppiDi } from '../campi';
 import { leggiFileListe, riepilogo, type Importazione } from '../dati/importaListe';
 import { trovaPersona } from '../gerarchia';
@@ -9,20 +9,30 @@ import { chiave, conta, giorno, numero, simili } from '../testo';
 import { NOMI_LISTE, nuovoId, type Liste, type NomeLista, type Richiesta } from '../tipi';
 import { Errore, Finestra, Riga, RiquadroTabella, Testata, Vuoto, ZonaFile, messaggio, useAvviso } from '../ui';
 import { CaricaModello, type ModelloPronto } from './CaricaModello';
+import { Convalide } from './Convalide';
 import { Anteprima } from './Estrazione';
 import { CV_ESEMPIO } from './esempio';
 
 /* Richieste */
 
 export function RichiestePage({ chi }: { chi: string }) {
+  useArchivio();
+  const voci = richiesteVisibili(chi).filter(r => r.stato === 'attesa').length, cert = convalideVisibili(chi).filter(c => c.stato === 'attesa').length;
+  const [tipo, setTipo] = useState<'voci' | 'certificazioni'>(!voci && cert ? 'certificazioni' : 'voci');
+  return <>
+    <Testata sopra="Gestione HR" prima="Richieste in" parola="attesa" />
+    <div className="cv-schede" role="group" aria-label="Tipo di richiesta">{([['voci', 'Voci proposte', voci], ['certificazioni', 'Certificazioni da convalidare', cert]] as const).map(([k, t, n]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}>{t} ({n})</button>)}</div>
+    {tipo === 'voci' ? <VociProposte chi={chi} /> : <Convalide chi={chi} />}
+  </>;
+}
+function VociProposte({ chi }: { chi: string }) {
   const { persone } = useArchivio(), avvisa = useAvviso();
   const [concluse, setConcluse] = useState(false), [aperta, setAperta] = useState<{ r: Richiesta; azione: 'approva' | 'respingi' } | null>(null);
   const tutte = richiesteVisibili(chi), righe = tutte.filter(r => (r.stato === 'attesa') !== concluse);
   const nome = (email: string) => trovaPersona(persone, email)?.nome ?? email;
   return <>
-    <Testata sopra="Gestione HR" prima="Richieste in" parola="attesa" />
     <p className="hub-hint">Voci che le persone hanno proposto perché mancano nelle liste. Dopo l’approvazione una voce si può selezionare da tutti; nel profilo la aggiunge solo l’interessato.</p>
-    <div className="cv-schede" role="group" aria-label="Stato delle richieste">{([[false, 'In attesa'], [true, 'Concluse']] as const).map(([c, t]) => <button key={t} type="button" aria-pressed={concluse === c} onClick={() => setConcluse(c)}>{t} ({tutte.filter(r => (r.stato === 'attesa') !== c).length})</button>)}</div>
+    <div className="cv-schede piccole" role="group" aria-label="Stato delle richieste">{([[false, 'In attesa'], [true, 'Concluse']] as const).map(([c, t]) => <button key={t} type="button" aria-pressed={concluse === c} onClick={() => setConcluse(c)}>{t} ({tutte.filter(r => (r.stato === 'attesa') !== c).length})</button>)}</div>
     <RiquadroTabella>{righe.length ? <table className="hub-table">
       <thead><tr><th>Voce proposta</th><th>Lista</th><th>Chi e perché</th><th>{concluse ? 'Esito' : 'Inviata'}</th>{!concluse && <th><span className="hub-sr">Azioni</span></th>}</tr></thead>
       <tbody>{righe.map(r => <tr key={r.id}>

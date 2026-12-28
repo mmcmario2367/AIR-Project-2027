@@ -1,5 +1,5 @@
 /* Persone inventate: nessuna corrisponde a un dipendente reale. Le esperienze non riportano clienti. */
-import type { DatiArchivio, Liste, Persona, Profilo, Richiesta } from '../gestione-cv/tipi';
+import type { Convalida, DatiArchivio, Liste, Persona, Profilo, Richiesta, Rinnovo } from '../gestione-cv/tipi';
 
 const posta = (nome: string) => `${nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').replace(/ /g, '.')}@example.com`;
 /** Organigramma di esempio nei quattro livelli: area, direzione, divisione, unit. I nomi veri vanno presi dall'organigramma aziendale. */
@@ -44,7 +44,7 @@ const lingua = (l: string) => (l === 'M' ? 'C2 - Madrelingua' : l);
 const BOZZE: Record<string, Bozza> = {
   'Elena Marchetti': { ruolo: 'Managing Director', aggiornato: '2026-10-05', lingue: 'Italiano:M, Inglese:C1, Francese:B1', soft: 'Leadership, Presa di decisioni, Negoziazione', studi: [['Ingegneria Gestionale', MAG, 'Università di Esempio', '1998']], esp: [['Managing Director', 'Azienda di prova Alfa', 'Direzionale', '2015-01', '', 'Direzione generale e sviluppo delle aree operative.']] },
   'Mario Rossi': { ruolo: 'Delivery Manager', aggiornato: '2026-11-18', sintesi: 'Coordino gruppi di sviluppo e di esercizio, con attenzione a tempi, qualità e crescita delle persone.', tecniche: 'Scrum:e, Jira:a, Confluence:a, Java:i, Kanban:a', soft: 'Leadership, Organizzazione del lavoro, Orientamento al cliente', lingue: 'Italiano:M, Inglese:C1', cert: [['Professional Scrum Master II', '2024-03'], ['ITIL Foundation', '2019-06']], esp: [['Delivery Manager', 'Azienda di prova Alfa', 'Banking & Insurance', '2020-02', '', 'Responsabile di quattro gruppi e della consegna dei progetti.\nPianificazione, controllo dei costi e rapporto con i referenti.'], ['Project Manager', 'Società di prova Beta', 'Telco', '2014-05', '2020-01', 'Gestione di progetti di integrazione tra sistemi.']], studi: [['Informatica', MAG, 'Università di Esempio', '2009']] },
-  'Giulia Bianchi': { ruolo: 'Team Leader', aggiornato: '2026-12-02', sintesi: 'Guido un gruppo di sviluppo su servizi web e integrazioni.', tecniche: 'Java:e, Spring Boot:e, SQL:a, Docker:a, Kubernetes:i, Git:a, Jenkins:a', soft: 'Lavoro di squadra, Problem solving, Leadership', lingue: 'Italiano:M, Inglese:B2, Spagnolo:B1', cert: [['Oracle Certified Associate Java SE 8 Programmer', '2017-10'], ['AWS Certified Solutions Architect - Associate', '2024-02', '2027-02']], esp: [['Team Leader', 'Azienda di prova Alfa', 'Banking & Insurance', '2021-09', '', 'Guida di sei persone e revisione delle scelte tecniche.'], ['Developer Sr', 'Azienda di prova Alfa', 'Retail & Wholesale', '2016-03', '2021-08', 'Sviluppo di servizi per ordini e magazzino.']], studi: [['Ingegneria Informatica', MAG, 'Politecnico di Esempio', '2015']] },
+  'Giulia Bianchi': { ruolo: 'Team Leader', aggiornato: '2026-12-02', sintesi: 'Guido un gruppo di sviluppo su servizi web e integrazioni.', tecniche: 'Java:e, Spring Boot:e, SQL:a, Docker:a, Kubernetes:i, Git:a, Jenkins:a', soft: 'Lavoro di squadra, Problem solving, Leadership', lingue: 'Italiano:M, Inglese:B2, Spagnolo:B1', cert: [['Oracle Certified Associate Java SE 8 Programmer', '2017-10'], ['AWS Certified Solutions Architect - Associate', '2024-02', '2027-02'], ['Microsoft Certified: Azure Administrator Associate', '2025-11', '2026-11']], esp: [['Team Leader', 'Azienda di prova Alfa', 'Banking & Insurance', '2021-09', '', 'Guida di sei persone e revisione delle scelte tecniche.'], ['Developer Sr', 'Azienda di prova Alfa', 'Retail & Wholesale', '2016-03', '2021-08', 'Sviluppo di servizi per ordini e magazzino.']], studi: [['Ingegneria Informatica', MAG, 'Politecnico di Esempio', '2015']] },
   'Luca Ferri': { ruolo: 'Developer Sr', aggiornato: '2026-11-27', sintesi: 'Sviluppo servizi in Java e seguo due colleghi più giovani.', tecniche: 'Java:e, Spring Boot:a, PostgreSQL:a, Angular:i, Docker:i, Git:a', soft: 'Problem solving, Lavoro di squadra', lingue: 'Italiano:M, Inglese:B2', cert: [['AWS Certified Developer - Associate', '2024-01', '2027-01']], esp: [['Developer Sr', 'Azienda di prova Alfa', 'Utility', '2019-04', '', 'Sviluppo di servizi per la gestione dei contatori.\nDefinizione delle prove automatiche.'], ['Developer', 'Società di prova Beta', 'Media', '2015-09', '2019-03', 'Sviluppo di applicazioni web per la redazione.']], studi: [['Informatica', TRI, 'Università di Esempio', '2015']] },
   'Sara Conti': { ruolo: 'Functional Analyst', aggiornato: '2026-09-14', tecniche: 'Jira:a, SQL:i, Confluence:a, MS Excel:e', soft: 'Capacità di analisi, Ascolto attivo, Comunicazione efficace', lingue: 'Italiano:M, Inglese:C1, Tedesco:B1', cert: [['Professional Scrum Master I', '2022-05']], esp: [['Functional Analyst', 'Azienda di prova Alfa', 'Banking & Insurance', '2018-01', '', 'Raccolta dei requisiti e documentazione funzionale.']], studi: [['Economia Aziendale', 'Ciclo Unico', 'Università di Esempio', '2017']] },
   'Davide Greco': { ruolo: 'Developer', aggiornato: '2026-12-10', tecniche: 'Java:i, SQL:i, JavaScript:i, Git:i', lingue: 'Italiano:M, Inglese:B1', esp: [['Developer', 'Azienda di prova Alfa', 'Utility', '2023-02', '', 'Sviluppo e correzione di servizi in Java.']], studi: [['Istituto Tecnico Tecnologico Informatica e Telecomunicazioni', DIP, 'Istituto tecnico di Esempio', '2020']] },
@@ -81,10 +81,26 @@ const RICHIESTE: Richiesta[] = [
   { id: 'r2', lista: 'tecniche', nome: 'Tableau', gruppo: 'Analysis', motivo: 'Cruscotti per il progetto sui consumi.', da: posta('Tommaso Gatti'), creata: '2026-12-21T15:05:00Z', stato: 'attesa' }
 ];
 
+/** Certificazioni ancora da convalidare; tutte le altre risultano già approvate. */
+const DA_CONVALIDARE = [['Chiara Fontana', 'Microsoft Certified: Azure Fundamentals', '2026-12-17T10:10:00Z'], ['Sara Conti', 'Professional Scrum Master I', '2026-12-22T08:45:00Z']];
+const RINNOVI: [string, string, string, string, Partial<Rinnovo>?][] = [
+  ['Tommaso Gatti', 'Microsoft Certified: Azure AI Engineer Associate', '2026-12-10T09:00:00Z', '', { stato: 'carico', gestita: posta('Stefano Barbieri') }],
+  ['Paolo Neri', 'Cisco Certified Network Associate', '2026-12-15T14:30:00Z', 'Serve per il presidio delle reti: scade a gennaio.'],
+  ['Luca Ferri', 'AWS Certified Developer - Associate', '2026-12-21T11:20:00Z', '']
+];
+
 /** Copia nuova a ogni avvio. L'ente delle certificazioni viene dalla lista, come accade quando si seleziona la voce. */
 export function datiDiProva(liste: Liste): DatiArchivio {
   const enti = new Map(liste.certificazioni.map(c => [c.nome, c.gruppi?.[0] ?? '']));
   const profili = structuredClone(PROFILI);
   for (const c of profili.flatMap(p => p.certificazioni)) c.ente = enti.get(c.voce) ?? '';
-  return { persone: PERSONE, profili, liste, richieste: structuredClone(RICHIESTE) };
+  const convalide = profili.flatMap(p => p.certificazioni.map((c, i): Convalida => {
+    const attesa = DA_CONVALIDARE.find(([nome, voce]) => nome === p.nome && voce === c.voce);
+    return { id: `c-${p.email}-${i}`, dati: { ...c }, da: p.email, ...(attesa ? { creata: attesa[2], stato: 'attesa' } : { creata: p.aggiornato.certificazioni!, stato: 'approvata', decisaIl: p.aggiornato.certificazioni }) };
+  }));
+  const rinnovi = RINNOVI.flatMap(([nome, voce, creata, messaggio, altro], i): Rinnovo[] => {
+    const c = profili.find(p => p.nome === nome)!.certificazioni.find(x => x.voce === voce);
+    return c ? [{ id: `n${i}`, cert: c.id, voce, ente: c.ente, scadenza: c.scadenza, messaggio, da: posta(nome), creata, stato: 'coda', ...altro }] : [];
+  });
+  return { persone: PERSONE, profili, liste, richieste: structuredClone(RICHIESTE), convalide, rinnovi };
 }

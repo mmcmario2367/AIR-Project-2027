@@ -35,7 +35,7 @@ it('le pagine riservate compaiono solo a chi ne ha il ruolo', () => {
   expect(chiavi(MARTA)).not.toContain('persone');
   expect(chiavi(GIULIA)).toEqual(expect.arrayContaining(['persone', 'cruscotto']));
   expect(chiavi(GIULIA)).not.toContain('richieste');
-  expect(vociPer(HR).find(v => v.key === 'richieste')!.count).toBe('2');
+  expect(vociPer(HR).find(v => v.key === 'richieste')!.count).toBe('4');
 });
 it('una voce proposta si può usare solo dopo l’approvazione di HR', () => {
   proponiVoce(MARTA, { lista: 'tecniche', nome: ' rust ', gruppo: '', motivo: '' });

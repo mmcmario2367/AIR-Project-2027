@@ -1,9 +1,11 @@
 /* Pagina dell'applicazione. Il menu e la barra del portale stanno fuori: qui arrivano solo la vista scelta e ciò che l'ospite mette a disposizione. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './gestione-cv.css';
-import { archivioAvviato, avviaArchivio, leggiProfilo, useArchivio } from './archivio';
+import { archivioAvviato, avviaArchivio, conConvalidate, leggiProfilo, useArchivio } from './archivio';
 import { ruoloDi, trovaPersona, vedeTutti } from './gerarchia';
 import { AccessiPage } from './pagine/Accessi';
+import { NotaConvalide } from './pagine/Convalide';
+import { RinnoviPage } from './pagine/Rinnovi';
 import { SollecitiPage } from './pagine/Solleciti';
 import { CruscottoPage } from './pagine/Cruscotto';
 import { DaCvPage } from './pagine/DaCv';
@@ -71,11 +73,12 @@ export function CvPage({ view, onView, host }: { view: CvView; onView: (v: CvVie
       case 'lingue': return <SezioniPage key={k} chi={chi} titolo="lingue" sezioni={['lingue']} />;
       case 'certificazioni': return <SezioniPage key={k} chi={chi} titolo="certificazioni" sezioni={['certificazioni']} />;
       case 'carica': case 'converti': return <DaCvPage key={k} chi={chi} hr={hr} modo={view} onView={onView} chiediAi={host.chiediAi} />;
-      case 'estrazione': return <><Testata sopra={host.user.name} prima="Estrai il mio" parola="CV" /><EstraiCv key={k} cv={leggiProfilo(chi, chi)} /></>;
+      case 'estrazione': return <><Testata sopra={host.user.name} prima="Estrai il mio" parola="CV" /><NotaConvalide profilo={leggiProfilo(chi, chi)} /><EstraiCv key={k} cv={conConvalidate(leggiProfilo(chi, chi))} /></>;
       case 'persone': return <PersonePage key={k} chi={chi} tutti={tutti} filtro={filtro} onFiltro={setFiltro} aperto={aperto} onApri={setAperto} />;
       case 'cruscotto': return <CruscottoPage key={k} chi={chi} hr={hr} onView={onView} tutti={tutti} onPersone={f => { setFiltro(f); setAperto(null); onView('persone'); }} />;
       case 'solleciti': return <SollecitiPage key={k} chi={chi} onView={onView} />;
       case 'richieste': return <RichiestePage key={k} chi={chi} />;
+      case 'rinnovi': return <RinnoviPage key={k} chi={chi} />;
       case 'liste': return <ListePage key={k} chi={chi} />;
       case 'modelli': return <ModelliPage key={k} chi={chi} />;
       case 'accessi': return <AccessiPage key={k} chi={chi} />;

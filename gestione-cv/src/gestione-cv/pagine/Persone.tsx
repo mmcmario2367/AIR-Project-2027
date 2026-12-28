@@ -1,6 +1,6 @@
 /* Consultazione ed estrazione dei CV che l'utente può vedere: la propria area per un responsabile, tutti per HR. */
 import { useMemo, useState } from 'react';
-import { leggiProfilo, profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
+import { conConvalidate, leggiProfilo, profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
 import { Tendina } from '../Tendina';
 import { SceltaArea } from '../Aree';
 import { ANNI, TIPI_FILTRO, livelliFiltro, passa, valoriFiltro, type Filtro, type TipoFiltro } from '../filtri';
@@ -10,6 +10,7 @@ import { creaRaccolta, scarica, type Formato } from '../modelli/modelli';
 import { chiave, conta, giorno, perNome } from '../testo';
 import { SEZIONI, type Liste, type Persona, type Profilo, type Voce } from '../tipi';
 import { BarraFissa, Errore, RiquadroTabella, Testata, Vuoto, messaggio, useAvviso } from '../ui';
+import { NotaConvalide } from './Convalide';
 import { EstraiCv, useModelli } from './Estrazione';
 
 /** Gruppo di persone scelto nel cruscotto. */
@@ -22,10 +23,11 @@ export function PersonePage({ chi, tutti: azienda, filtro, onFiltro, aperto, onA
   const [cerca, setCerca] = useState(''), [filtri, setFiltri] = useState<Filtro[]>([]), [scelti, setScelti] = useState<Set<string>>(new Set());
   const [modello, setModello] = useState(''), [formato, setFormato] = useState<Formato>('docx'), [anonimo, setAnonimo] = useState<Stile | ''>(''), [occupato, setOccupato] = useState(false), [errore, setErrore] = useState('');
   const profili = useMemo(() => profiliVisibili(chi).filter(p => p.email !== chi || filtro?.email.includes(chi)).sort(perNome), [stato, chi, filtro]);
-  const testi = useMemo(() => new Map(profili.map(p => [p.email, testoDi(p)])), [profili]);
+  const validi = useMemo(() => new Map(profili.map(p => [p.email, conConvalidate(p)])), [profili]);
+  const testi = useMemo(() => new Map(profili.map(p => [p.email, testoDi(validi.get(p.email)!)])), [profili, validi]);
   const responsabili = persone.filter(r => (r.email === chi || profili.some(p => p.email === r.email)) && persone.some(p => p.responsabile === r.email));
   const parole = chiave(cerca).split(' ').filter(Boolean);
-  const righe = profili.filter(p => (!filtro || filtro.email.includes(p.email)) && filtri.every(f => passa(f, p, persone, liste)) && parole.every(w => testi.get(p.email)!.includes(w)));
+  const righe = profili.filter(p => (!filtro || filtro.email.includes(p.email)) && filtri.every(f => passa(f, validi.get(p.email)!, persone, liste)) && parole.every(w => testi.get(p.email)!.includes(w)));
   const attivi = righe.filter(p => scelti.has(p.email));
 
   if (aperto) {
@@ -34,12 +36,12 @@ export function PersonePage({ chi, tutti: azienda, filtro, onFiltro, aperto, onA
     return <>
       <Testata sopra={p.ruolo || 'Ruolo non indicato'} prima="Il CV di" parola={p.nome}><button type="button" className="hub-chip" onClick={() => onApri(null)}>Torna all’elenco</button></Testata>
       <p className="hub-hint">Ultimo aggiornamento: {giorno(ultimo(p))} · {sezioniComplete(p)} di {SEZIONI.length} sezioni completate. Solo {p.nome} può modificare questi dati.</p>
-      {sezioniComplete(p) ? <EstraiCv cv={p} /> : <Vuoto>{p.nome} non ha ancora compilato il proprio CV.</Vuoto>}
+      {sezioniComplete(p) ? <><NotaConvalide profilo={p} /><EstraiCv cv={conConvalidate(p)} /></> : <Vuoto>{p.nome} non ha ancora compilato il proprio CV.</Vuoto>}
     </>;
   }
   const m = modelli.find(x => x.id === modello) ?? modelli[0];
   const estrai = async () => {
-    const pieni = attivi.filter(p => sezioniComplete(p)), vuoti = attivi.length - pieni.length;
+    const pieni = attivi.filter(p => sezioniComplete(p)).map(conConvalidate), vuoti = attivi.length - pieni.length;
     setErrore('');
     if (!pieni.length) return setErrore('Le persone selezionate non hanno ancora compilato il CV.');
     setOccupato(true);
@@ -55,7 +57,7 @@ export function PersonePage({ chi, tutti: azienda, filtro, onFiltro, aperto, onA
     <div className="hub-tools">
       <input className="hub-search" type="search" aria-label="Cerca" placeholder="Cerca per nome, ruolo, competenza, lingua…" value={cerca} onChange={e => setCerca(e.target.value)} />
     </div>
-    <Filtri filtri={filtri} onCambia={setFiltri} profili={profili} responsabili={responsabili} persone={persone.filter(x => testi.has(x.email))} liste={liste} />
+    <Filtri filtri={filtri} onCambia={setFiltri} profili={[...validi.values()]} responsabili={responsabili} persone={persone.filter(x => testi.has(x.email))} liste={liste} />
     {filtro && <div className="hub-tools"><span className="cv-filtro">Dal cruscotto: {filtro.etichetta}</span><button type="button" className="cv-testo-link" onClick={() => onFiltro(null)}>Togli il filtro</button></div>}
     {attivi.length > 0 && <BarraFissa nome="Estrazione dei CV selezionati">
       <strong>{conta(attivi.length, 'persona selezionata', 'persone selezionate')}</strong>

@@ -58,7 +58,41 @@ export interface Richiesta {
   decisaIl?: string;
 }
 
-export interface DatiArchivio { persone: Persona[]; profili: Profilo[]; liste: Liste; richieste: Richiesta[] }
+/** Convalida di una certificazione: stesso percorso delle voci proposte, attesa e poi decisione di HR. */
+export interface Convalida {
+  id: string;
+  /** i dati sottoposti a HR: dopo l'approvazione sono quelli che entrano nei CV estratti */
+  dati: Certificazione;
+  da: string;
+  creata: string;
+  stato: StatoRichiesta;
+  nota?: string;
+  decisaIl?: string;
+}
+
+/** coda: inviata dalla persona; carico: una persona di HR la segue; ente: rinnovo avviato con l'ente certificatore */
+export type StatoRinnovo = 'coda' | 'carico' | 'ente' | 'rinnovata' | 'chiusa';
+export interface Rinnovo {
+  id: string;
+  cert: string;
+  voce: string;
+  ente: string;
+  scadenza: string;
+  messaggio: string;
+  da: string;
+  creata: string;
+  stato: StatoRinnovo;
+  /** chi di HR l'ha presa in carico */
+  gestita?: string;
+  avviata?: string;
+  /** numero di pratica o altro riferimento dato dall'ente */
+  riferimento?: string;
+  nota?: string;
+  conclusa?: string;
+}
+
+/** Convalide e rinnovi possono mancare in un archivio nato prima di queste funzioni. */
+export interface DatiArchivio { persone: Persona[]; profili: Profilo[]; liste: Liste; richieste: Richiesta[]; convalide?: Convalida[]; rinnovi?: Rinnovo[] }
 
 export const SEZIONI: Sezione[] = ['tecniche', 'soft', 'lingue', 'certificazioni', 'esperienze', 'istruzione'];
 export const NOMI_LISTE: NomeLista[] = ['tecniche', 'soft', 'lingue', 'certificazioni', 'ruoli', 'settori', 'clienti', 'istruzione'];

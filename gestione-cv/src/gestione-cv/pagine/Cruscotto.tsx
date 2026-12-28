@@ -1,6 +1,6 @@
 /* Quante persone, tra quelle visibili, hanno ogni competenza, lingua, esperienza o certificazione. */
 import { useMemo, useState } from 'react';
-import { profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
+import { conConvalidate, profiliVisibili, sezioniComplete, useArchivio } from '../archivio';
 import { conta, inScadenza, livelliDi, type TaglioEsperienze, type Tema } from '../conteggi';
 import { SceltaArea } from '../Aree';
 import { inNodo, trovaPersona } from '../gerarchia';
@@ -24,9 +24,11 @@ export function CruscottoPage({ chi, hr, tutti, onView, onPersone }: { chi: stri
   const profili = useMemo(() => {
     return area ? visibili.filter(p => inNodo(trovaPersona(persone, p.email), area)) : visibili;
   }, [visibili, area, persone]);
-  const righe = conta(profili, liste, tema, { minimo, taglio }).filter(r => chiave(r.nome).includes(chiave(cerca)));
+  // I conteggi usano solo certificazioni convalidate, come i CV estratti.
+  const validi = useMemo(() => profili.map(conConvalidate), [profili]);
+  const righe = conta(validi, liste, tema, { minimo, taglio }).filter(r => chiave(r.nome).includes(chiave(cerca)));
   const mostrate = tutte ? righe : righe.slice(0, PRIME), massimo = Math.max(1, ...righe.map(r => r.email.length));
-  const completi = profili.filter(p => sezioniComplete(p) === SEZIONI.length).map(p => p.email), scadono = inScadenza(profili);
+  const completi = profili.filter(p => sezioniComplete(p) === SEZIONI.length).map(p => p.email), scadono = inScadenza(validi);
   const apri = (etichetta: string, email: string[]) => onPersone({ etichetta, email });
   const scegli = (t: Tema) => { setTema(t); setMinimo(''); setTutte(false); setCerca(''); };
   const livelli = livelliDi(tema, liste), nomeTema = TEMI.find(t => t[0] === tema)![1];

@@ -4,13 +4,14 @@ import { useSyncExternalStore } from 'react';
 import { puoModificare, puoVedere, ruoloDi, trovaPersona, visibiliA } from './gerarchia';
 import type { ModelloCaricato } from './modelli/modelli';
 import { saveProgress } from './store';
+import { statoScadenza } from './scadenze';
 import { chiave, oggi, perNome, pulisci } from './testo';
-import { NOMI_LISTE, SEZIONI, nuovoId, vociVuote, type DatiArchivio, type Liste, type NomeLista, type Profilo, type Richiesta, type Sezione, type VoceDi, type VoceLista } from './tipi';
+import { NOMI_LISTE, SEZIONI, nuovoId, vociVuote, type Certificazione, type Convalida, type DatiArchivio, type Liste, type NomeLista, type Profilo, type Richiesta, type Rinnovo, type Sezione, type VoceDi, type VoceLista } from './tipi';
 
-export interface Stato extends DatiArchivio { modelli: ModelloCaricato[]; modelliSpenti: string[] }
+export interface Stato extends Required<DatiArchivio> { modelli: ModelloCaricato[]; modelliSpenti: string[] }
 
 const vuoto = (): Stato => ({
-  persone: [], profili: [], richieste: [], modelli: [], modelliSpenti: [],
+  persone: [], profili: [], richieste: [], convalide: [], rinnovi: [], modelli: [], modelliSpenti: [],
   liste: { tecniche: [], soft: [], lingue: [], certificazioni: [], ruoli: [], settori: [], clienti: [], istruzione: [], livelliLingua: [], livelliIstruzione: [] }
 });
 let stato = vuoto(), avviato = false;
@@ -20,7 +21,15 @@ const cambia = (parte: Partial<Stato>) => { stato = { ...stato, ...parte }; asco
 
 export const leggiStato = () => stato;
 export const useArchivio = () => useSyncExternalStore(f => { ascoltatori.add(f); return () => ascoltatori.delete(f); }, leggiStato);
-export const avviaArchivio = (dati: DatiArchivio) => { avviato = true; stato = { ...vuoto(), ...dati }; ascoltatori.forEach(f => f()); };
+export const avviaArchivio = (dati: DatiArchivio) => {
+  avviato = true;
+  stato = { ...vuoto(), ...dati };
+  // Una certificazione senza convalida registrata va comunque sottoposta a HR.
+  const note = new Set(stato.convalide.map(c => `${c.da}|${c.dati.id}`));
+  stato.convalide = [...stato.convalide, ...stato.profili.flatMap(p => p.certificazioni.filter(c => !note.has(`${p.email}|${c.id}`)).map(c => nuovaConvalida(p.email, c)))];
+  ascoltatori.forEach(f => f());
+};
+const nuovaConvalida = (da: string, dati: Certificazione): Convalida => ({ id: nuovoId(), dati, da, creata: oggi(), stato: 'attesa' });
 
 const nega = (perche: string): never => { throw new Error(perche); };
 const soloHr = (chi: string) => { if (ruoloDi(stato.persone, chi) !== 'hr') nega('Questa operazione è riservata a HR.'); };
@@ -41,7 +50,7 @@ export function modificaProfilo(chi: string, email: string, toccate: (Sezione | 
   const prima = leggiProfilo(chi, email);
   const dopo: Profilo = { ...prima, ...modifica(prima), email: prima.email, nome: prima.nome };
   dopo.aggiornato = { ...prima.aggiornato, ...Object.fromEntries(toccate.map(s => [s, oggi()])) };
-  cambia({ profili: [...stato.profili.filter(p => p.email !== prima.email), dopo] });
+  cambia({ profili: [...stato.profili.filter(p => p.email !== prima.email), dopo], ...allineaCertificazioni(prima, dopo) });
   saveProgress({ ref: 'profilo', done: sezioniComplete(dopo), total: SEZIONI.length });
 }
 export const salvaVoce = <S extends Sezione>(chi: string, email: string, sezione: S, voce: VoceDi<S>) =>
@@ -51,6 +60,93 @@ export const salvaVoce = <S extends Sezione>(chi: string, email: string, sezione
   });
 export const togliVoce = (chi: string, email: string, sezione: Sezione, id: string) =>
   modificaProfilo(chi, email, [sezione], p => ({ [sezione]: (p[sezione] as { id: string }[]).filter(v => v.id !== id) }));
+
+/* Convalida delle certificazioni */
+
+const uguali = (a: Certificazione, b: Certificazione) => (['voce', 'ente', 'conseguita', 'scadenza', 'perpetua'] as const).every(k => (a[k] ?? '') === (b[k] ?? ''));
+const convalideDi = (email: string, cert: string) => stato.convalide.filter(c => c.da === email && c.dati.id === cert);
+const aperto = (r: Rinnovo) => r.stato === 'coda' || r.stato === 'carico' || r.stato === 'ente';
+
+/** Dopo ogni salvataggio: le certificazioni nuove o cambiate tornano a HR, quelle tolte escono dalle code. */
+function allineaCertificazioni(prima: Profilo, dopo: Profilo): Pick<Stato, 'convalide' | 'rinnovi'> {
+  let { convalide, rinnovi } = stato;
+  const { email } = dopo, attesa = (id: string) => (c: Convalida) => c.stato === 'attesa' && c.da === email && c.dati.id === id;
+  for (const c of dopo.certificazioni) {
+    const vecchia = prima.certificazioni.find(x => x.id === c.id);
+    if (vecchia && uguali(vecchia, c)) continue;
+    convalide = convalide.filter(x => !attesa(c.id)(x));
+    const valida = convalide.find(x => x.da === email && x.dati.id === c.id && x.stato === 'approvata');
+    // Se la persona ripristina i dati già convalidati, non serve una nuova decisione.
+    if (valida && uguali(valida.dati, c)) convalide = [{ ...valida }, ...convalide.filter(x => x !== valida)];
+    else convalide = [nuovaConvalida(email, c), ...convalide];
+  }
+  for (const { id } of prima.certificazioni.filter(x => !dopo.certificazioni.some(c => c.id === x.id))) {
+    convalide = convalide.filter(x => !attesa(id)(x));
+    rinnovi = rinnovi.map(r => (r.da === email && r.cert === id && aperto(r) ? { ...r, stato: 'chiusa', nota: 'La persona ha tolto la certificazione dal profilo.', conclusa: oggi() } : r));
+  }
+  return { convalide, rinnovi };
+}
+
+/** L'ultima decisione, o l'attesa, su una certificazione. */
+export const convalidaDi = (email: string, cert: string): Convalida | undefined => convalideDi(email, cert)[0];
+/** Il profilo come può uscire dall'applicazione: solo certificazioni convalidate, con gli ultimi dati approvati da HR. */
+export const conConvalidate = (p: Profilo): Profilo => ({ ...p, certificazioni: p.certificazioni.flatMap(c => convalideDi(p.email, c.id).find(x => x.stato === 'approvata')?.dati ?? []) });
+/** Certificazioni del profilo su cui manca l'approvazione di HR. */
+export const daConvalidare = (p: Profilo) => p.certificazioni.filter(c => convalidaDi(p.email, c.id)?.stato !== 'approvata');
+
+export const convalideVisibili = (chi: string) => (ruoloDi(stato.persone, chi) === 'hr' ? stato.convalide : stato.convalide.filter(c => c.da === chi));
+export const convalideInAttesa = () => stato.convalide.filter(c => c.stato === 'attesa').length;
+
+const decidi = (chi: string, id: string, esito: Partial<Convalida>) => {
+  soloHr(chi);
+  if (!stato.convalide.some(c => c.id === id && c.stato === 'attesa')) nega('Questa richiesta non è più in attesa: la persona potrebbe avere cambiato la certificazione.');
+  cambia({ convalide: stato.convalide.map(c => (c.id === id ? { ...c, ...esito, decisaIl: oggi() } : c)) });
+};
+export const convalida = (chi: string, id: string) => decidi(chi, id, { stato: 'approvata', nota: undefined });
+export function nonConvalidare(chi: string, id: string, nota: string) {
+  soloHr(chi);
+  if (!pulisci(nota)) nega('Indica il motivo: la persona lo leggerà.');
+  decidi(chi, id, { stato: 'respinta', nota: pulisci(nota) });
+}
+/** Dopo un rifiuto la persona può chiedere di nuovo la convalida senza cambiare i dati. */
+export function richiediConvalida(chi: string, cert: string) {
+  const c = leggiProfilo(chi, chi).certificazioni.find(x => x.id === cert) ?? nega('Questa certificazione non è più nel tuo profilo.');
+  if (convalidaDi(chi, cert)?.stato !== 'respinta') nega('La convalida è già stata richiesta.');
+  cambia({ convalide: [nuovaConvalida(chi, c), ...stato.convalide] });
+}
+
+/* Rinnovo delle certificazioni: coda di lavorazione di HR */
+
+/** In ordine di arrivo: la prima inviata è la prima della coda. */
+export const rinnoviVisibili = (chi: string) => (ruoloDi(stato.persone, chi) === 'hr' ? stato.rinnovi : stato.rinnovi.filter(r => r.da === chi));
+export const rinnoviInCoda = () => stato.rinnovi.filter(r => r.stato === 'coda').length;
+/** L'ultima richiesta per la scadenza attuale: dopo che la persona aggiorna la data, si riparte. */
+export const rinnovoDi = (chi: string, c: Certificazione) => stato.rinnovi.filter(r => r.da === chi && r.cert === c.id && (aperto(r) || r.scadenza === c.scadenza)).at(-1);
+
+export function chiediRinnovo(chi: string, cert: string, messaggio: string) {
+  const c = leggiProfilo(chi, chi).certificazioni.find(x => x.id === cert) ?? nega('Questa certificazione non è più nel tuo profilo.');
+  if (convalidaDi(chi, cert)?.stato !== 'approvata') nega('Prima del rinnovo serve la convalida di HR.');
+  if (!statoScadenza(c)) nega('Questa certificazione non è scaduta né in scadenza.');
+  if (stato.rinnovi.some(r => r.da === chi && r.cert === cert && aperto(r))) nega('Hai già chiesto questo rinnovo.');
+  cambia({ rinnovi: [...stato.rinnovi, { id: nuovoId(), cert, voce: c.voce, ente: c.ente, scadenza: c.scadenza, messaggio: pulisci(messaggio), da: chi, creata: oggi(), stato: 'coda' }] });
+}
+const passaggio = (chi: string, id: string, ammessi: Rinnovo['stato'][], parte: Partial<Rinnovo>) => {
+  soloHr(chi);
+  const r = stato.rinnovi.find(x => x.id === id);
+  if (!r || !ammessi.includes(r.stato)) return nega('Questa richiesta è già passata a un altro stato: riapri la pagina.');
+  if (r.stato !== 'coda' && parte.stato !== 'coda' && r.gestita !== chi) nega('Questa richiesta è in carico a un’altra persona di HR.');
+  cambia({ rinnovi: stato.rinnovi.map(x => (x === r ? { ...r, ...parte } : x)) });
+};
+export const prendiInCarico = (chi: string, id: string) => passaggio(chi, id, ['coda'], { stato: 'carico', gestita: chi });
+/** Qualsiasi persona di HR può rimettere in coda una richiesta ferma, per esempio durante un'assenza. */
+export const rimettiInCoda = (chi: string, id: string) => passaggio(chi, id, ['carico'], { stato: 'coda', gestita: undefined });
+export const avviaConEnte = (chi: string, id: string, riferimento: string) => passaggio(chi, id, ['carico'], { stato: 'ente', avviata: oggi(), riferimento: pulisci(riferimento) });
+export const segnaRinnovata = (chi: string, id: string) => passaggio(chi, id, ['ente'], { stato: 'rinnovata', conclusa: oggi() });
+export function chiudiSenzaRinnovo(chi: string, id: string, nota: string) {
+  soloHr(chi);
+  if (!pulisci(nota)) nega('Indica il motivo: la persona lo leggerà.');
+  passaggio(chi, id, ['carico', 'ente'], { stato: 'chiusa', nota: pulisci(nota), conclusa: oggi() });
+}
 
 /* Liste validate */
 
