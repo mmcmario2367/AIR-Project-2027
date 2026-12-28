@@ -1,0 +1,290 @@
+{
+ "processi": [
+  {
+   "id": "p-prova1",
+   "area": "bid",
+   "nome": "Predisposizione della documentazione amministrativa",
+   "descrizione": "Esempio con dati inventati.",
+   "referente": "",
+   "attivita": [
+    {
+     "id": "a-p11",
+     "nome": "Compilazione del DGUE",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 120,
+     "volume": 10,
+     "frequenza": "mese",
+     "sistemi": "Word, portali di gara",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": 10,
+     "problemi": "Dati societari ricopiati ogni volta da Excel diversi",
+     "idee": "Modulo precompilato da un archivio unico"
+    },
+    {
+     "id": "a-p12",
+     "nome": "Visura e dichiarazione CCIAA",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 60,
+     "volume": 3,
+     "frequenza": "mese",
+     "sistemi": "Portale Camera di Commercio",
+     "automazione": "manuale",
+     "criticita": "media",
+     "rilavorazioni": null,
+     "problemi": "",
+     "idee": ""
+    },
+    {
+     "id": "a-p13",
+     "nome": "Raccolta di DURC e certificazioni",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 30,
+     "volume": 14,
+     "frequenza": "mese",
+     "sistemi": "Email, SharePoint",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": 25,
+     "problemi": "Documenti scaduti scoperti all'ultimo",
+     "idee": "Scadenzario con avvisi"
+    }
+   ],
+   "stato": "inviato",
+   "versione": 1,
+   "commenti": [],
+   "proposto": false,
+   "creato": "2026-12-20T10:00:00",
+   "creatoDa": "laura.ferri@esempio.it",
+   "aggiornato": "2026-12-20T10:00:00",
+   "aggiornatoDa": "laura.ferri@esempio.it",
+   "inviato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "p-prova2",
+   "area": "bid",
+   "nome": "Raccolta dei contributi per l'offerta",
+   "descrizione": "Esempio con dati inventati.",
+   "referente": "",
+   "attivita": [
+    {
+     "id": "a-p21",
+     "nome": "Richiesta dei contributi alle funzioni",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 20,
+     "volume": 14,
+     "frequenza": "mese",
+     "sistemi": "Email",
+     "automazione": "manuale",
+     "criticita": "media",
+     "rilavorazioni": null,
+     "problemi": "",
+     "idee": ""
+    },
+    {
+     "id": "a-p22",
+     "nome": "Solleciti alle funzioni",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 12,
+     "volume": 140,
+     "frequenza": "mese",
+     "sistemi": "Email, Teams",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": 40,
+     "problemi": "Attese di settimane",
+     "idee": "Scadenze interne e solleciti automatici"
+    },
+    {
+     "id": "a-p23",
+     "nome": "Controllo di completezza prima dell'invio",
+     "descrizione": "",
+     "chi": "Bid Manager",
+     "minuti": 30,
+     "volume": 12,
+     "frequenza": "mese",
+     "sistemi": "Portali di gara",
+     "automazione": "parziale",
+     "criticita": "media",
+     "rilavorazioni": null,
+     "problemi": "",
+     "idee": ""
+    }
+   ],
+   "stato": "da chiarire",
+   "versione": 1,
+   "commenti": [
+    {
+     "autore": "chiara.neri@esempio.it",
+     "nome": "Chiara Neri",
+     "data": "2026-12-20T10:00:00",
+     "testo": "140 solleciti al mese sono circa 10 per gara: è un numero medio o un caso di picco?"
+    }
+   ],
+   "proposto": false,
+   "creato": "2026-12-20T10:00:00",
+   "creatoDa": "laura.ferri@esempio.it",
+   "aggiornato": "2026-12-20T10:00:00",
+   "aggiornatoDa": "laura.ferri@esempio.it",
+   "inviato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "p-prova3",
+   "area": "hr",
+   "nome": "Gestione e maggiorazione turni",
+   "descrizione": "Esempio con dati inventati.",
+   "referente": "",
+   "attivita": [
+    {
+     "id": "a-p31",
+     "nome": "Raccolta dei turni dai responsabili",
+     "descrizione": "",
+     "chi": "HR Admin",
+     "minuti": 45,
+     "volume": 4,
+     "frequenza": "mese",
+     "sistemi": "Excel",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": 15,
+     "problemi": "File in formati diversi",
+     "idee": "Modulo unico"
+    },
+    {
+     "id": "a-p32",
+     "nome": "Calcolo delle maggiorazioni",
+     "descrizione": "",
+     "chi": "HR Admin",
+     "minuti": 180,
+     "volume": 1,
+     "frequenza": "mese",
+     "sistemi": "Excel, Geco",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": 10,
+     "problemi": "Copia e incolla tra fogli",
+     "idee": "Calcolo automatico dai turni"
+    },
+    {
+     "id": "a-p33",
+     "nome": "Caricamento delle variabili per il cedolino",
+     "descrizione": "",
+     "chi": "HR Admin",
+     "minuti": 60,
+     "volume": 1,
+     "frequenza": "mese",
+     "sistemi": "ADP",
+     "automazione": "parziale",
+     "criticita": "media",
+     "rilavorazioni": null,
+     "problemi": "",
+     "idee": ""
+    }
+   ],
+   "stato": "inviato",
+   "versione": 1,
+   "commenti": [],
+   "proposto": false,
+   "creato": "2026-12-20T10:00:00",
+   "creatoDa": "paolo.gatti@esempio.it",
+   "aggiornato": "2026-12-20T10:00:00",
+   "aggiornatoDa": "paolo.gatti@esempio.it",
+   "inviato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "p-prova4",
+   "area": "hr",
+   "nome": "Note spese",
+   "descrizione": "Esempio con dati inventati.",
+   "referente": "",
+   "attivita": [
+    {
+     "id": "a-p41",
+     "nome": "Controllo documentale delle note spese",
+     "descrizione": "",
+     "chi": "HR Admin",
+     "minuti": 120,
+     "volume": 1800,
+     "frequenza": "anno",
+     "sistemi": "Geco",
+     "automazione": "manuale",
+     "criticita": "alta",
+     "rilavorazioni": null,
+     "problemi": "",
+     "idee": ""
+    }
+   ],
+   "stato": "in compilazione",
+   "versione": 1,
+   "commenti": [],
+   "proposto": false,
+   "creato": "2026-12-20T10:00:00",
+   "creatoDa": "paolo.gatti@esempio.it",
+   "aggiornato": "2026-12-20T10:00:00",
+   "aggiornatoDa": "paolo.gatti@esempio.it",
+   "inviato": ""
+  }
+ ],
+ "diario": [
+  {
+   "id": "d-prova0",
+   "processo": "p-prova1",
+   "attivita": "a-p11",
+   "autore": "laura.ferri@esempio.it",
+   "data": "2026-12-15",
+   "minuti": 150,
+   "quantita": 1,
+   "nota": "",
+   "creato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "d-prova1",
+   "processo": "p-prova1",
+   "attivita": "a-p11",
+   "autore": "laura.ferri@esempio.it",
+   "data": "2026-12-16",
+   "minuti": 135,
+   "quantita": 1,
+   "nota": "",
+   "creato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "d-prova2",
+   "processo": "p-prova1",
+   "attivita": "a-p11",
+   "autore": "laura.ferri@esempio.it",
+   "data": "2026-12-18",
+   "minuti": 160,
+   "quantita": 1,
+   "nota": "",
+   "creato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "d-prova3",
+   "processo": "p-prova2",
+   "attivita": "a-p22",
+   "autore": "laura.ferri@esempio.it",
+   "data": "2026-12-16",
+   "minuti": 60,
+   "quantita": 6,
+   "nota": "",
+   "creato": "2026-12-20T10:00:00"
+  },
+  {
+   "id": "d-prova4",
+   "processo": "p-prova3",
+   "attivita": "a-p32",
+   "autore": "paolo.gatti@esempio.it",
+   "data": "2026-12-19",
+   "minuti": 240,
+   "quantita": 1,
+   "nota": "",
+   "creato": "2026-12-20T10:00:00"
+  }
+ ]
+}

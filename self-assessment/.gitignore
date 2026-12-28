@@ -1,0 +1,4 @@
+node_modules
+# archivio dei dati e chiave API restano sul computer
+dati/archivio.sqlite*
+dati/impostazioni.json
