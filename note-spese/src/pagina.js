@@ -202,7 +202,7 @@ const A={
    if(old){const su=c.dich>r2(old.voci.reduce((a,v)=>a+ +v.imp,0))+.001||D.comm!==old.comm;D.stato=su?'Da approvare':'Da controllare';D.msg='';S.notes[S.notes.indexOf(old)]=D;log('Nota integrata e inviata di nuovo',D.id)}
    else{D.id='NS'+S.mese.slice(2,4)+S.mese.slice(5)+'-'+(++S.seq);D.mese=S.mese;D.stato='Da approvare';S.notes.push(D);log('Nota inviata al responsabile '+emp(D.emp).rdc,D.id)}
    toast(D.stato==='Da approvare'?'Nota inviata a '+emp(D.emp).rdc+'.':'Nota inviata a HR.');ui.D=null;ui.v='mie';render(1)};
-  b.length?dlg('Inviare lo stesso?',`<p>Ci sono ${b.length} punti che HR dovrà verificare. Il rimborso potrebbe tardare.</p>`,'Invia',go):go()},
+  b.length?dlg('Inviare lo stesso?',`<p>${b.length>1?`Ci sono ${b.length} punti`:'C\'è un punto'} che HR dovrà verificare. Il rimborso potrebbe tardare.</p>`,'Invia',go):go()},
  approva:d=>{const n=nota(d.id);n.stato='Da controllare';log('Nota approvata dal responsabile',n.id);toast(n.id+' approvata.');render()},
  rifiuta:d=>chiedi('Rifiuta '+d.id,'Perché la rifiuti? Il dipendente vedrà il motivo.','Rifiuta',t=>{const n=nota(d.id);n.stato='Respinta';n.msg=t;log('Nota rifiutata dal responsabile: '+t,n.id);render()}),
  salvakey:()=>{ui.key=$('#apik').value.trim();ui.mod=$('#apim').value.trim()||'claude-sonnet-5-6';try{sessionStorage.setItem('ns-key',ui.key);sessionStorage.setItem('ns-mod',ui.mod)}catch(e){}toast(ui.key?'Chiave attiva in questa scheda.':'Chiave rimossa.');render()},
