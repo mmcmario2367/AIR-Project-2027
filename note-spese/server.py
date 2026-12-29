@@ -91,17 +91,27 @@ def blocchi(dati):
     return out
 
 
-def chiedi(contenuto):
-    corpo = {"model": MODELLO, "max_tokens": 4000, "output_config": {"effort": "low"}, "messages": [{"role": "user", "content": contenuto}]}
+def chiedi(contenuto, schema=None):
+    """Con lo schema (nota con scontrini, policy) la risposta è JSON vincolato e il documento può essere lungo."""
+    corpo = {"model": MODELLO, "max_tokens": 16000 if schema else 4000, "messages": [{"role": "user", "content": contenuto}],
+             "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": schema}} if schema else {"effort": "low"}}
     hdr = {"authorization": "Bearer " + CHIAVE, "anthropic-version": "2026-10-21", "content-type": "application/json"}
     try:
-        with urllib.request.urlopen(urllib.request.Request(API, data=json.dumps(corpo).encode(), headers=hdr, method="POST"), timeout=90) as r:
+        with urllib.request.urlopen(urllib.request.Request(API, data=json.dumps(corpo).encode(), headers=hdr, method="POST"), timeout=240 if schema else 90) as r:
             esito = json.loads(r.read())
     except urllib.error.HTTPError as e:
-        print("Errore %s da Claude" % e.code, flush=True)
+        try:
+            motivo = str(json.loads(e.read()).get("error", {}).get("message", ""))[:300]  # solo il motivo, mai il documento
+        except (ValueError, AttributeError):
+            motivo = ""
+        print("Errore %s da Claude: %s" % (e.code, motivo), flush=True)
         raise Errore(502, ERRORI.get(e.code, "Claude non è disponibile in questo momento: riprova tra poco."))
     except (OSError, ValueError):
         raise Errore(502, "Claude non ha risposto: riprova.")
+    if esito.get("stop_reason") == "max_tokens":
+        raise Errore(502, "Il documento è troppo lungo per una sola lettura: dividilo.")
+    if esito.get("stop_reason") == "refusal":
+        raise Errore(502, "Claude non ha potuto leggere questo documento.")
     testo = "".join(b.get("text", "") for b in esito.get("content", []) if b.get("type") == "text")
     if not testo:
         raise Errore(502, "Claude non ha dato una risposta utilizzabile: riprova.")
@@ -194,14 +204,16 @@ class H(BaseHTTPRequestHandler):
                 dati = None
             if not isinstance(dati, dict):
                 raise Errore(400, "Richiesta non leggibile.")
-            contenuto = blocchi(dati)
+            contenuto, schema = blocchi(dati), dati.get("schema")
+            if schema is not None and (not isinstance(schema, dict) or len(json.dumps(schema)) > 10_000):
+                raise Errore(400, "Richiesta non leggibile.")
             with LOCK:
                 ora = time.time()
                 CHIAMATE[:] = [t for t in CHIAMATE if ora - t < 3600]
                 if len(CHIAMATE) >= MAX_ORA:
                     raise Errore(429, "Raggiunto il limite di %d richieste in un'ora: riprova più tardi." % MAX_ORA)
                 CHIAMATE.append(ora)
-            return self.manda(200, {"testo": chiedi(contenuto)})
+            return self.manda(200, {"testo": chiedi(contenuto, schema)})
         except Errore as e:
             return self.manda(e.stato, {"errore": str(e)})
 

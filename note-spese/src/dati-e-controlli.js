@@ -75,7 +75,7 @@ function check(S,n,idx){
   else{
    if(v.g.man)add('R13','attenzione','I dati sono stati inseriti a mano dal dipendente: confrontali con il documento.');
    if(Math.abs(v.g.imp-imp)>.01)add('R02','blocco',`Dichiarati ${eur(imp)}, sul giustificativo ${eur(v.g.imp)}.`,Math.min(v.g.imp,imp));
-   if(v.g.data!==v.data)add('R03','attenzione',`Data dichiarata ${itD(v.data)}, sul giustificativo ${itD(v.g.data)}.`);
+   const gap=(new Date(v.g.data)-new Date(v.data))/864e5;if(v.g.data!==v.data&&!(v.cat==='alloggio'&&gap>0&&gap<=Math.max(1,+v.notti||1)))add('R03','attenzione',`Data dichiarata ${itD(v.data)}, sul giustificativo ${itD(v.g.data)||'non leggibile'}.`);
    const k=idx[dupKey(v)];if(k&&k.length>1&&!(k[0][0]===n.id&&k[0][1]===v.id))add('R04','blocco',`Stesso esercente, numero, data e importo già presenti nella nota ${k[0][0]}.`,0);
    const max=(v.luogo==='estero'?p.maxE:p.max)*(v.cat==='alloggio'?Math.max(1,+v.notti||1):1);
    if(max&&Math.min(imp,v.g.imp)>max+.001)add('R05','attenzione',`Massimale ${eur(max)}, richiesti ${eur(imp)}.`,max);

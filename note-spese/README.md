@@ -4,6 +4,10 @@ Prototipo del processo Nota spese di HR Administration, con persone, clienti e i
 
 I dati restano nel browser: ogni persona lavora su una propria copia e Impostazioni, Ripristina i dati iniziali riporta tutto all'inizio. Massimali, tariffe, codici voce e tracciati sono dimostrativi. **Non va usato con note spese reali.**
 
+## Lettura con Claude
+
+Il dipendente può caricare un PDF con nota e scontrini: ne nasce una spesa per riga, confrontata con il suo giustificativo. In Impostazioni si caricano policy e regolamenti (PDF, Word, testo, immagine): i valori proposti riportano il passaggio di origine e si applicano solo dopo conferma. I documenti non vengono conservati. In `documenti di prova` ci sono due PDF inventati.
+
 ## Online su Render
 
 Servizio `note-spese`, collegato al ramo `main`: cartella principale `note-spese`, comando di build `python --version`, comando di avvio `python server.py`, controllo di salute `/healthz`.
